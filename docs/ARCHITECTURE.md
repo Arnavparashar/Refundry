@@ -134,3 +134,16 @@ Every error has one shape:
 
 Each request gets an ID, returned in `X-Request-ID`, in errors, in logs and in audit rows. Logs are
 JSON and never contain passwords, tokens, complaint text or full UPI IDs.
+
+## Running in Docker
+
+`compose.yaml` starts four services:
+
+| Service | Job |
+|---|---|
+| `db` | PostgreSQL |
+| `setup` | Creates the API's database role, migrates, loads the simulated data and exits |
+| `api` | The backend. It has no published port and never receives the owner's password |
+| `web` | nginx. Serves the built app and passes `/api` and `/health` to the backend |
+
+`web` sets the visitor's address itself, so the login limit cannot be avoided by sending a false one.

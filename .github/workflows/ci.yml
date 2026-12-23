@@ -112,3 +112,38 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # The app refuses the example passwords, so CI sets its own.
+      - run: sed 's/change-me/ci-only/' .env.example > .env
+      - name: Start the app
+        shell: bash
+        run: docker compose up -d --build --wait 2>&1 | tee up.log
+      - name: The web server reaches the API and its database
+        run: curl --fail --silent --show-error http://localhost:8080/health/ready
+      - name: Staff can sign in, and a false address does not avoid the login limit
+        shell: bash
+        run: |
+          sign_in() {
+            curl --silent --output /dev/null --write-out '%{http_code} ' \
+              -H 'Origin: http://localhost:8080' -H 'Content-Type: application/json' \
+              -H "X-Forwarded-For: 203.0.113.$3" \
+              -d "{\"username\":\"$1\",\"password\":\"$2\"}" \
+              http://localhost:8080/api/v1/auth/login
+          }
+          replies="$(sign_in asha ci-only-staff 1)"
+          for i in 1 2 3 4 5 6; do replies+="$(sign_in meera wrong "$i")"; done
+          echo "$replies"
+          test "$replies" = '200 401 401 401 401 401 429 '
+      - name: Show why it failed
+        if: failure()
+        run: |
+          docker compose logs
+          echo "::error::$(tail -n 15 up.log | sed 's/%/%25/g' | sed -z 's/\n/%0A/g')"
+          echo "::error::$(docker compose ps -a --format '{{.Service}} {{.Status}}' | sed -z 's/\n/%0A/g')"

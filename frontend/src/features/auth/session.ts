@@ -25,6 +25,11 @@ export function useSession() {
   });
 }
 
+/** True once the session has ended, but not while someone is signing out. */
+export function hasSessionEnded(client: QueryClient): boolean {
+  return client.getQueryData(SESSION_KEY) === null;
+}
+
 /** Replaces the session and drops everything the previous user loaded. */
 function setSession(client: QueryClient, session: Session | null) {
   setCsrfToken(session?.csrf_token ?? null);

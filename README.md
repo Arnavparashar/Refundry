@@ -69,13 +69,10 @@ One backend, split into modules that own their tables and call each other throug
 | Database | PostgreSQL |
 | Checks | pytest, Vitest, Ruff, mypy, ESLint, Prettier, GitHub Actions |
 
-## Run it locally
+## Run it
 
-You need [Docker](https://docs.docker.com/get-started/get-docker/),
-[uv](https://docs.astral.sh/uv/getting-started/installation/) and
-[Node.js 24](https://nodejs.org/). The commands are for Windows PowerShell.
-
-**1. Get the code and create your settings**
+You need [Docker](https://docs.docker.com/get-started/get-docker/). The commands are for Windows
+PowerShell.
 
 ```powershell
 git clone https://github.com/Arnavparashar/Refundry.git
@@ -83,9 +80,25 @@ cd Refundry
 Copy-Item .env.example .env
 ```
 
-Open `.env` and replace every value that starts with `change-me`.
+Open `.env` and replace every value that starts with `change-me`. Then start everything:
 
-**2. Start the database and the API**
+```powershell
+docker compose up -d --build --wait
+```
+
+Open <http://localhost:8080> and sign in with the passwords you set in `.env`:
+
+| Username | Role | Password from |
+|---|---|---|
+| `asha`, `meera` | Staff | `DEMO_STAFF_PASSWORD` |
+| `vikram` | Approver | `DEMO_APPROVER_PASSWORD` |
+
+Stop it with `docker compose down`. Your data is kept.
+
+## Develop it
+
+You also need [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+[Node.js 24](https://nodejs.org/). Create `.env` as above, then start the database and the API:
 
 ```powershell
 docker compose up -d --wait db
@@ -96,20 +109,13 @@ uv run python -m refundry.manage seed
 uv run python -m uvicorn refundry.main:app --port 8000 --no-proxy-headers
 ```
 
-**3. Start the app in a second terminal**
+Start the app in a second terminal, then open <http://localhost:5173>:
 
 ```powershell
-cd Refundry\frontend
+cd frontend
 npm ci
 npm run dev
 ```
-
-Open <http://localhost:5173> and sign in with the passwords you set in `.env`:
-
-| Username | Role | Password from |
-|---|---|---|
-| `asha`, `meera` | Staff | `DEMO_STAFF_PASSWORD` |
-| `vikram` | Approver | `DEMO_APPROVER_PASSWORD` |
 
 ## Run the checks
 
@@ -132,7 +138,8 @@ npm run test:e2e
 
 The integration and end-to-end tests run on PostgreSQL, each in its own temporary database. The
 end-to-end tests drive the built app in a browser against the real API.
-[CI](.github/workflows/ci.yml) runs the same checks on every push.
+[CI](.github/workflows/ci.yml) runs the same checks on every push,
+and starts the Docker version.
 
 ## Project layout
 
