@@ -18,7 +18,7 @@ RETRY_SECONDS = 60
 logger = logging.getLogger("refundry.reset")
 
 
-def reset(db: Session, demo: DemoSettings) -> None:
+def reset(db: Session, demo: DemoSettings, now: datetime) -> None:
     """Remove every case and payment, then load them again. Runs in the caller's transaction.
 
     Visitors see the old data until it commits. Users and sessions stay, so nobody is thrown out.
@@ -28,7 +28,7 @@ def reset(db: Session, demo: DemoSettings) -> None:
     db.execute(text("SET LOCAL lock_timeout = '10s'"))
     db.execute(text("TRUNCATE case_events, cases, payment_events, payments RESTART IDENTITY"))
     db.execute(text("ALTER SEQUENCE case_reference_seq RESTART"))
-    seed(db, demo)
+    seed(db, demo, now)
 
 
 def _check_is_demo(demo: DemoSettings) -> None:
@@ -59,7 +59,7 @@ def reset_every_night(owner: Engine, demo: DemoSettings) -> None:
 def _try_reset(owner: Engine, demo: DemoSettings) -> bool:
     try:
         with Session(owner) as db, db.begin():
-            reset(db, demo)
+            reset(db, demo, SystemClock().now())
     except OperationalError:
         logger.exception("The reset failed. Trying again in %s seconds.", RETRY_SECONDS)
         return False

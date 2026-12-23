@@ -6,6 +6,7 @@ from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from refundry.core.clock import SystemClock
 from refundry.core.config import DemoSettings, OwnerSettings, Settings
 from refundry.core.logging import configure_logging
 from refundry.core.openapi import render_schema
@@ -32,7 +33,7 @@ def run_setup() -> None:
 def run_seed() -> None:
     owner = create_engine(OwnerSettings().database_url, hide_parameters=True)
     with Session(owner) as db, db.begin():
-        seed(db, DemoSettings())
+        seed(db, DemoSettings(), SystemClock().now())
     print("Simulated data is loaded.")
 
 
@@ -43,7 +44,7 @@ def run_reset(every_night: bool) -> None:
         configure_logging()
         reset_every_night(owner, demo)
     with Session(owner) as db, db.begin():
-        reset(db, demo)
+        reset(db, demo, SystemClock().now())
     print("The demo is back to the simulated data.")
 
 

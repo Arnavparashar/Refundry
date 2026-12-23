@@ -1,6 +1,7 @@
 """Simulated people, payments and cases. Everything here is invented.
 
-Times are fixed, in India time, in December 2026. IDs are derived from a name, so a second run
+Times are written in India time, in December 2026, and can be moved forward by whole weeks so that a
+demo stays recent. References keep their digits. IDs are derived from a name, so a second run
 finds every row already there and leaves it alone.
 """
 
@@ -182,8 +183,12 @@ _CASES = [
 ]  # fmt: skip
 
 
-def seed(db: Session, demo: DemoSettings) -> None:
-    """Add what is missing. Runs in the caller's transaction."""
+def seed(db: Session, demo: DemoSettings, now: datetime | None = None) -> None:
+    """Add what is missing. Runs in the caller's transaction.
+
+    With `now`, the newest case is less than a week old. Without it, the times are as written.
+    """
+    shift = shift_for(now) if now else timedelta()
     passwords = {
         Role.STAFF: _checked("DEMO_STAFF_PASSWORD", demo.demo_staff_password.get_secret_value()),
         Role.APPROVER: _checked(
@@ -204,11 +209,17 @@ def seed(db: Session, demo: DemoSettings) -> None:
             )
     for payment in _PAYMENTS:
         if _missing(db, Payment, _id("payment", payment.reference)):
-            _add_payment(db, payment)
+            _add_payment(db, payment, shift)
     db.flush()
     for case in _CASES:
         if _missing(db, Case, _case_id(case)):
-            _add_case(db, case)
+            _add_case(db, case, shift)
+
+
+def shift_for(now: datetime) -> timedelta:
+    """Whole weeks, because some complaints name the day of the week."""
+    newest = max(_at(case.opened_at) for case in _CASES)
+    return max(timedelta(), (now - newest) // timedelta(weeks=1) * timedelta(weeks=1))
 
 
 def _checked(name: str, password: str) -> str:
@@ -233,10 +244,10 @@ def _at(india_time: str) -> datetime:
     return datetime.fromisoformat(india_time).replace(tzinfo=INDIA).astimezone(UTC)
 
 
-def _add_payment(db: Session, payment: _Payment) -> None:
+def _add_payment(db: Session, payment: _Payment, shift: timedelta) -> None:
     payment_id = _id("payment", payment.reference)
     amount_paise = int(payment.rupees.replace(".", ""))
-    paid_at = _at(payment.paid_at)
+    paid_at = _at(payment.paid_at) + shift
     db.add(
         Payment(
             id=payment_id,
@@ -259,10 +270,16 @@ def _add_payment(db: Session, payment: _Payment) -> None:
     ]
     if payment.reversal_failed_at:
         events.append(
-            (PaymentEventKind.REVERSAL, EventOutcome.FAILED, _at(payment.reversal_failed_at))
+            (
+                PaymentEventKind.REVERSAL,
+                EventOutcome.FAILED,
+                _at(payment.reversal_failed_at) + shift,
+            )
         )
     if payment.reversed_at:
-        events.append((PaymentEventKind.REVERSAL, EventOutcome.SUCCEEDED, _at(payment.reversed_at)))
+        events.append(
+            (PaymentEventKind.REVERSAL, EventOutcome.SUCCEEDED, _at(payment.reversed_at) + shift)
+        )
     for kind, outcome, occurred_at in events:
         db.add(
             PaymentEventRow(
@@ -276,9 +293,9 @@ def _add_payment(db: Session, payment: _Payment) -> None:
         )
 
 
-def _add_case(db: Session, case: _Case) -> None:
+def _add_case(db: Session, case: _Case, shift: timedelta) -> None:
     known = {payment.reference for payment in _PAYMENTS}
-    opened_at = _at(case.opened_at)
+    opened_at = _at(case.opened_at) + shift
     opener = _id("user", case.opened_by)
 
     history: list[tuple[datetime, UUID, audit.Details]] = [
@@ -289,10 +306,14 @@ def _add_case(db: Session, case: _Case) -> None:
         details = PaymentLinkedDetails(payment_reference=linked[0], previous_payment_reference=None)
         # Staff who link by hand have already started the case.
         linker = _id("user", case.started[0]) if case.linked and case.started else opener
-        history.append((_at(linked[1]), linker, details))
+        history.append((_at(linked[1]) + shift, linker, details))
     if case.started:
         history.append(
-            (_at(case.started[1]), _id("user", case.started[0]), InvestigationStartedDetails())
+            (
+                _at(case.started[1]) + shift,
+                _id("user", case.started[0]),
+                InvestigationStartedDetails(),
+            )
         )
     history.sort(key=lambda event: event[0])
 
