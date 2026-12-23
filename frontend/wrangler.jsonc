@@ -1,0 +1,19 @@
+// The app on Cloudflare's free plan. See docs/DEPLOY.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "refundry",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Searches can hold customer names, so requests are not logged here.
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    // Everything else is a file, which is free and does not run the Worker.
+    "run_worker_first": ["/api/*", "/health/live"],
+  },
+  // Change this if Render gives the server another address.
+  "vars": { "API_URL": "https://refundry-api.onrender.com" },
+}

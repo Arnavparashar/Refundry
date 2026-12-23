@@ -156,7 +156,7 @@ JSON and never contain passwords, tokens, complaint text or full UPI IDs.
 
 ## Running in Docker
 
-`compose.yaml` starts four services:
+`compose.yaml` has these services:
 
 | Service | Job |
 |---|---|
@@ -167,3 +167,10 @@ JSON and never contain passwords, tokens, complaint text or full UPI IDs.
 | `web` | nginx. Serves the built app and passes `/api` and `/health` to the backend |
 
 `web` sets the visitor's address itself, so the login limit cannot be avoided by sending a false one.
+
+## Running on free hosting
+
+A Cloudflare Worker takes the place of `web`, and the API runs on Render, where anyone can reach it
+directly. So with `PROXY_KEY` set, the API answers only requests that carry that key, and trusts the
+visitor's address sent with it. Only `/health/live` stays open. The app waits up to two minutes or so
+for a sleeping server and says why. See [DEPLOY.md](DEPLOY.md).

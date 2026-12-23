@@ -23,6 +23,11 @@ api.use({
   },
 });
 
+/** The demo's server sleeps when nobody is using it. Any request wakes it. */
+export function wakeServer() {
+  globalThis.fetch("/health/live").catch(() => undefined);
+}
+
 /** Turns an openapi-fetch result into data, or throws an ApiError. */
 export async function send<T>(
   call: Promise<{ data?: T; error?: unknown; response: Response }>,

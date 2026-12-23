@@ -1,0 +1,53 @@
+# Prepares the public demo's database, and puts its data back every night. See docs/DEPLOY.md.
+# Does nothing until the repository variable DEMO_DB_HOST is set.
+name: Demo database
+
+on:
+  schedule:
+    - cron: "30 21 * * *" # 03:00 in India
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [backend/migrations/**, backend/src/refundry/seed.py]
+
+permissions:
+  contents: read
+
+concurrency: demo-database
+
+jobs:
+  reset:
+    if: vars.DEMO_DB_HOST != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DB_HOST: ${{ vars.DEMO_DB_HOST }}
+      DB_PORT: "5432"
+      DB_NAME: neondb
+      DB_OWNER_USER: neondb_owner
+      DB_OWNER_PASSWORD: ${{ secrets.DEMO_DB_OWNER_PASSWORD }}
+      DB_APP_PASSWORD: ${{ secrets.DEMO_DB_APP_PASSWORD }}
+      # Neon refuses hashed passwords. The connection is encrypted and the server's name checked.
+      DB_HASH_APP_PASSWORD: "false"
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /etc/ssl/certs/ca-certificates.crt
+      DEMO_ACCESS: "true"
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.12"
+      - run: uv sync --locked --no-dev
+      - run: uv run --no-dev python -m refundry.manage setup
+      - name: Delete every case and load the simulated data
+        # Nobody signs in to the demo with a password, so these are random and kept nowhere.
+        run: |
+          export DEMO_STAFF_PASSWORD="$(openssl rand -hex 24)"
+          export DEMO_APPROVER_PASSWORD="$(openssl rand -hex 24)"
+          uv run --no-dev python -m refundry.manage reset

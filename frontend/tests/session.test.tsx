@@ -93,3 +93,19 @@ it("says to wait when a visitor asks for too much, and offers another try", asyn
   await user.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByRole("link", { name: "RF-000127" })).toBeVisible();
 });
+
+it("waits for a sleeping server, and says why it is slow", async () => {
+  let asked = 0;
+  server.use(
+    http.get("/api/v1/auth/me", () => {
+      asked += 1;
+      if (asked === 1) return new HttpResponse(null, { status: 502 });
+      if (asked === 2) return HttpResponse.html("<p>Starting</p>");
+      return undefined;
+    }),
+  );
+  openApp("/cases", { starting: { retries: 5, delay: 1_800 } });
+  expect(await screen.findByText("Opening the desk…")).toBeVisible();
+  expect(await screen.findByText(/^Starting the demo/, {}, { timeout: 3_500 })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Cases" }, { timeout: 3_000 })).toBeVisible();
+}, 10_000);

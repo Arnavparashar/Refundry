@@ -9,6 +9,8 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY src ./src
 COPY migrations ./migrations
 RUN uv sync --locked --no-dev
+# uv compiles the packages, but not the app itself.
+RUN .venv/bin/python -m compileall -q src migrations
 
 FROM python:3.12-slim
 RUN useradd --system --no-create-home refundry
