@@ -31,7 +31,7 @@ Out of scope for version one: fraud claims, wrong credits, chargebacks and scree
 
 | Screen | Shows |
 |---|---|
-| Landing | What the app is for, a sample payment to follow, and what is not built yet. |
+| Landing | What the app is for, an animated walk through one payment, the refund on three different days, and what is not built yet. |
 | Case list | Reference, customer, amount, payment type, status, age, assignee. Search, status filter, sort, pagination, all kept in the URL |
 | Case detail | Complaint, linked payment, payment timeline, refund and compensation, audit history. Panels for approval and complaint reading say "Not built yet" |
 | New case | Customer name, complaint, optional payment reference |

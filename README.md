@@ -15,7 +15,7 @@ A refund desk for UPI payments that left the customer's account and never reache
 
 [Run it](#run-it) &nbsp;•&nbsp; [How it is built](#how-it-is-built) &nbsp;•&nbsp; [Refund rules](docs/RULES.md) &nbsp;•&nbsp; [Roadmap](docs/ROADMAP.md)
 
-<img src="docs/images/landing.png" alt="The landing page follows one failed ₹2,400 payment to a shop and shows ₹2,800 owed after four late days">
+<img src="docs/images/landing.png" alt="The landing page: the money left, it never arrived">
 
 <br><br>
 
@@ -28,6 +28,10 @@ step goes into a history that cannot be edited.
 > [!NOTE]
 > **All data is simulated.** Every bank, person, payment and complaint here is invented. This is a
 > portfolio project, not a product in use, and it makes no claim of regulatory compliance.
+
+## How it works
+
+<img src="docs/images/simulation.gif" alt="An animation in seven steps: Rohan pays ₹2,400, the shop's bank refuses it, the deadline passes, staff open a case, they find the payment, and the rules work out ₹2,800. The last step, approval, is marked as not built yet">
 
 ## A look inside
 

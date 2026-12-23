@@ -1,22 +1,16 @@
 import { useState } from "react";
 import { CaseRefund } from "@/features/cases/CaseRefund";
-import { PaymentTrack } from "@/features/payments/PaymentTrack";
-import { complaint, days, payment } from "./sample";
+import { days, payment } from "./sample";
 
-/** The case page's own parts, on an invented payment. */
+/** The case page's own refund panel, on the payment the simulation follows. */
 export function SampleCase() {
   const [day, setDay] = useState<(typeof days)[number]>(days[2]);
   return (
-    <section aria-labelledby="sample-title" className="border-y border-rule py-6">
-      <h2 id="sample-title" className="text-soft">
-        A sample complaint
-      </h2>
-      <p className="pt-1 pb-3 text-xl">{complaint}</p>
-      <PaymentTrack payment={payment} />
+    <section aria-label="What is owed on a given day" className="border-y border-rule py-6">
       <div
         role="radiogroup"
         aria-labelledby="sample-day"
-        className="mb-6 grid items-center gap-x-6 gap-y-2 border-t border-rule pt-6 sm:grid-cols-3"
+        className="mb-6 grid items-center gap-x-6 gap-y-2 sm:grid-cols-3"
       >
         <p id="sample-day" className="text-lg font-semibold">
           Suppose today is
