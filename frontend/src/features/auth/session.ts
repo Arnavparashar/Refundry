@@ -4,7 +4,7 @@ import { api, send, setCsrfToken } from "@/lib/api";
 import { ApiError, hasCode } from "@/lib/errors";
 import type { Session, SessionUser } from "@/lib/types";
 
-const SESSION_KEY = ["session"];
+export const SESSION_KEY = ["session"];
 type Role = SessionUser["role"];
 
 async function currentSession(signal: AbortSignal): Promise<Session | null> {
@@ -34,7 +34,9 @@ export function useSession() {
         session = await currentSession(signal);
       }
       if (!session)
-        throw new ApiError("Your browser is blocking cookies. Allow them for this site.");
+        throw new ApiError("Your browser is blocking cookies. Allow them for this site.", {
+          status: 401,
+        });
       setCsrfToken(session.csrf_token);
       return session;
     },

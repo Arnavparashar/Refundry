@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Brand } from "@/components/Brand";
 import { buttonStyles } from "@/components/Button";
 import { SimulatedNotice } from "@/components/SimulatedNotice";
+import { wakeServer } from "@/lib/api";
 import { SampleCase } from "./SampleCase";
 import { Simulation } from "./Simulation";
 
@@ -42,6 +43,7 @@ const planned = [
 export function LandingPage() {
   useEffect(() => {
     document.title = "Refundry: find the money, return the money";
+    wakeServer(); // So it is ready by the time the visitor opens the desk.
   }, []);
   return (
     <>

@@ -58,6 +58,11 @@ export function hasCode(error: unknown, ...codes: ErrorCode[]): boolean {
   return error instanceof ApiError && error.code !== null && codes.includes(error.code);
 }
 
+/** True when the API itself did not answer, as when its server is still starting. */
+export function isUnanswered(error: unknown): boolean {
+  return error instanceof ApiError && error.code === null;
+}
+
 /** True when sending the same request again could work. */
 export function isTransient(error: unknown): boolean {
   return error instanceof ApiError && (error.status === 0 || error.status >= 500);
