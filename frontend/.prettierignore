@@ -1,0 +1,4 @@
+dist
+package-lock.json
+public/mockServiceWorker.js
+src/lib/api-types.ts
