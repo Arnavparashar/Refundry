@@ -177,6 +177,24 @@
     animation: appear 0.2s 0.25s both;
   }
 
+  /* The landing page's simulation. The money rests at --to: 0 is the left edge, 1 the right. */
+  .sim-money {
+    left: calc(var(--to) * 100%);
+    translate: calc(var(--to) * -100%);
+    animation: move-money 1.4s 0.3s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  }
+
+  .sim-appear {
+    animation: appear 0.35s both;
+  }
+
+  @keyframes move-money {
+    from {
+      left: calc(var(--from) * 100%);
+      translate: calc(var(--from) * -100%);
+    }
+  }
+
   @keyframes appear {
     from {
       opacity: 0;

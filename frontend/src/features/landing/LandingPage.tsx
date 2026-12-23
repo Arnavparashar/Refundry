@@ -4,6 +4,7 @@ import { Brand } from "@/components/Brand";
 import { buttonStyles } from "@/components/Button";
 import { SimulatedNotice } from "@/components/SimulatedNotice";
 import { SampleCase } from "./SampleCase";
+import { Simulation } from "./Simulation";
 
 const CODE = "https://github.com/Arnavparashar/Refundry";
 
@@ -76,13 +77,14 @@ export function LandingPage() {
                 Open the desk
               </Link>
               <a href="#sample" className={buttonStyles.quiet}>
-                Follow one payment
+                See how it works
               </a>
             </div>
           </div>
         </div>
 
         <div id="sample" className={`${width} scroll-mt-4`}>
+          <Simulation />
           <SampleCase />
         </div>
 
