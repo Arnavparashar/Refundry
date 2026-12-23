@@ -17,5 +17,43 @@ services:
       timeout: 3s
       retries: 20
 
+  # Creates the API's database role, applies migrations and loads the simulated data, then exits.
+  setup:
+    build: backend
+    image: refundry-api
+    command: sh -c "python -m refundry.manage setup && python -m refundry.manage seed"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      DEMO_STAFF_PASSWORD: ${DEMO_STAFF_PASSWORD}
+      DEMO_APPROVER_PASSWORD: ${DEMO_APPROVER_PASSWORD}
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # No published port: only the web server can reach it.
+  api:
+    image: refundry-api
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      ALLOWED_ORIGINS: http://localhost:${WEB_PORT:-8080}
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  web:
+    build: frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   db-data:
