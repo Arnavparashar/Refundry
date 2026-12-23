@@ -48,7 +48,7 @@ jobs:
       - run: uv run python -m pytest tests/unit
       - run: uv run python -m pytest tests/integration
 
-  contract:
+  frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -66,3 +66,8 @@ jobs:
       - run: npm ci
       - name: Generated API types match the contract
         run: npm run gen:api && git diff --exit-code src/lib/api-types.ts
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
