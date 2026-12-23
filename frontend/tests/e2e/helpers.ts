@@ -13,7 +13,7 @@ export async function submitSignIn(page: Page, username: Username) {
 export async function signIn(page: Page, username: Username) {
   await page.goto("/login");
   await submitSignIn(page, username);
-  await expect(page.getByRole("heading", { name: "Cases", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cases", exact: true })).toBeFocused();
 }
 
 /** Opens the only case that matches a search, such as its reported payment reference. */

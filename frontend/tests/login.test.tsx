@@ -19,7 +19,11 @@ async function submit(user: User, username: string, password: string) {
 it("returns to the page first asked for", async () => {
   const { user, address } = openApp("/cases?status=NEW");
   await submit(user, "asha", "demo");
-  expect(await screen.findByRole("heading", { name: "Cases" })).toHaveFocus();
+  const heading = await screen.findByRole("heading", { name: "Cases" });
+  // Focus moves just after the heading appears.
+  await waitFor(() => {
+    expect(heading).toHaveFocus();
+  });
   expect(address()).toBe("/cases?status=NEW");
   expect(document.title).toBe("Cases | Refundry");
 });
