@@ -37,6 +37,7 @@ services:
 
   # No published port: only the web server can reach it.
   api:
+    build: backend
     image: refundry-api
     environment:
       DB_HOST: db
