@@ -54,7 +54,7 @@ export function LoginPage() {
 
   return (
     <>
-      <SimulatedNotice />
+      <SimulatedNotice className="max-w-96 px-4" />
       <main className="mx-auto w-full max-w-96 px-4 pt-[14vh] pb-10">
         <h1>
           <Link to="/" className="inline-block">

@@ -64,9 +64,10 @@ export function CaseTable({ cases, now, params, onSort }: Props) {
                 <td className={cell}>{paymentTypeNames[item.payment.payment_type]}</td>
               </>
             ) : (
-              <td colSpan={2} className={`${cell} text-right whitespace-nowrap text-soft`}>
-                No payment linked
-              </td>
+              <>
+                <td className={cell} />
+                <td className={`${cell} whitespace-nowrap text-soft`}>No payment linked</td>
+              </>
             )}
             <td className={cell}>
               <StatusMark status={item.status} />

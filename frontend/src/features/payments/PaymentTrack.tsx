@@ -19,11 +19,11 @@ export function PaymentTrack({ payment }: { payment: PaymentDetail }) {
     REVERSAL: `Back to ${payment.payer_name}`,
   };
   return (
-    <ol aria-label="Payment timeline" className="grid pt-4 pb-5 sm:grid-cols-3">
+    <ol aria-label="Payment timeline" className="grid gap-x-6 pt-4 pb-5 sm:grid-cols-3">
       {legs.map((leg, index) => (
         <li
           key={leg.kind}
-          className={`relative pb-5 pl-8 last:pb-0 sm:pt-7 sm:pr-5 sm:pb-0 sm:pl-0 ${toneOf(leg, arrived)}`}
+          className={`relative pb-5 pl-8 last:pb-0 sm:pt-7 sm:pb-0 sm:pl-0 ${toneOf(leg, arrived)}`}
         >
           <Rail next={legs[index + 1]} arrived={arrived} />
           <Stop state={leg.state} />
@@ -53,7 +53,7 @@ function Rail({ next, arrived }: { next: Leg | undefined; arrived: boolean }) {
   return (
     <span
       aria-hidden
-      className={`absolute top-7 bottom-0.5 left-[0.5625rem] border-l-2 border-current sm:top-[0.5625rem] sm:right-1.5 sm:bottom-auto sm:left-6.5 sm:border-t-2 sm:border-l-0 ${line} ${toneOf(next, arrived)}`}
+      className={`absolute top-7 bottom-0.5 left-[0.5625rem] border-l-2 border-current sm:top-[0.5625rem] sm:-right-4.5 sm:bottom-auto sm:left-6.5 sm:border-t-2 sm:border-l-0 ${line} ${toneOf(next, arrived)}`}
     />
   );
 }

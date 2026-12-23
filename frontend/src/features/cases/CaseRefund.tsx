@@ -6,12 +6,15 @@ import { DeadlineLine } from "./DeadlineLine";
 
 type Item = Pick<CaseDetail, "payment" | "refund">;
 
-/** What the linked payment is owed. The server works it out; no amount is calculated here. */
-export function CaseRefund({ item }: { item: Item }) {
+/**
+ * What the linked payment is owed. The server works it out; no amount is calculated here.
+ * Its three columns match the payment timeline. `isBare` leaves out the box around it.
+ */
+export function CaseRefund({ item, isBare = false }: { item: Item; isBare?: boolean }) {
   return (
     <section
       aria-labelledby="refund"
-      className="rounded-lg border border-rule bg-raised px-4 py-4 sm:px-5"
+      className={isBare ? "" : "rounded-lg border border-rule bg-raised px-4 py-4 sm:px-5"}
     >
       <h2 id="refund" className="sr-only">
         Refund
@@ -44,8 +47,8 @@ function Answer({ item: { payment, refund } }: { item: Item }) {
   const isReversed = outcome === "REVERSED";
   const day = formatDay(calculation.calculated_for);
   return (
-    <div className="grid gap-x-12 gap-y-5 lg:grid-cols-[auto_minmax(0,1fr)]">
-      <div className="lg:min-w-64">
+    <div className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
+      <div className="min-w-0">
         <dl>
           <Figure label={isReversed ? "Refund" : "Total owed"} isLarge>
             {isReversed ? "Already returned" : formatPaise(calculation.total_paise)}
@@ -55,9 +58,9 @@ function Answer({ item: { payment, refund } }: { item: Item }) {
           {isReversed ? `The payment was reversed on ${day}.` : `If refunded today, ${day}.`}
         </p>
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 sm:col-span-2 sm:pt-1.5">
         <DeadlineLine calculation={calculation} paidAt={payment.paid_at} isReversed={isReversed} />
-        <dl className="flex flex-wrap gap-x-10 gap-y-3 pt-3">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 pt-3 lg:grid-cols-4">
           {!isReversed && <Figure label="Refund">{formatPaise(calculation.refund_paise)}</Figure>}
           <Figure label="Compensation">{formatPaise(calculation.compensation_paise)}</Figure>
           <Figure label="Reversal due by">{formatDay(calculation.reversal_due_by)}</Figure>
@@ -106,7 +109,9 @@ function Figure({ label, isLarge, isLate, children }: FigureProps) {
       <dt className="text-sm text-soft">{label}</dt>
       <dd
         className={
-          isLarge ? "text-3xl font-semibold" : `font-medium ${isLate ? "text-accent" : ""}`
+          isLarge
+            ? "text-3xl font-semibold tracking-tight"
+            : `font-medium ${isLate ? "text-accent" : ""}`
         }
       >
         {children}
