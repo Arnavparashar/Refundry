@@ -1,12 +1,14 @@
-import { useRef, useState, type SyntheticEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/Button";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { Field } from "@/components/Field";
 import { MessagePage } from "@/components/MessagePage";
 import { PageHeading } from "@/components/PageHeading";
-import { useUser } from "@/features/auth/session";
+import { hasSessionEnded, useUser } from "@/features/auth/session";
 import { ApiError, hasCode } from "@/lib/errors";
+import { draftOf, dropDraft, keepDraft } from "./draft";
 import { HoldingCase } from "./HoldingCase";
 import {
   checkNewCase,
@@ -33,19 +35,26 @@ export function NewCasePage() {
       </MessagePage>
     );
   }
-  return <NewCaseFormView />;
+  return <NewCaseFormView userId={user.id} />;
 }
 
-function NewCaseFormView() {
+const blank: NewCaseForm = { customer_name: "", complaint: "", payment_reference: "" };
+
+function NewCaseFormView({ userId }: { userId: string }) {
   const navigate = useNavigate();
   const create = useCreateCase();
   const formRef = useRef<HTMLFormElement>(null);
-  const [form, setForm] = useState<NewCaseForm>({
-    customer_name: "",
-    complaint: "",
-    payment_reference: "",
-  });
+  const client = useQueryClient();
+  const [form, setForm] = useState(() => draftOf(userId) ?? blank);
+  const latestForm = useRef(form);
   const [problems, setProblems] = useState<NewCaseProblems>({});
+
+  useEffect(() => {
+    dropDraft();
+    return () => {
+      if (hasSessionEnded(client)) keepDraft(userId, latestForm.current);
+    };
+  }, [client, userId]);
 
   function show(next: NewCaseProblems): boolean {
     setProblems(next);
@@ -72,7 +81,8 @@ function NewCaseFormView() {
     name,
     value: form[name],
     onChange: (event: { target: { value: string } }) => {
-      setForm({ ...form, [name]: event.target.value });
+      latestForm.current = { ...form, [name]: event.target.value };
+      setForm(latestForm.current);
     },
   });
   const isOnFields =
