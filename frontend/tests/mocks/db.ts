@@ -1,4 +1,4 @@
-import type { CaseDetail, PaymentDetail, SessionUser } from "@/lib/types";
+import type { CaseDetail, PaymentDetail, RefundAnswer, SessionUser } from "@/lib/types";
 import { seed, users, type Data, type StoredCase } from "./seed";
 
 interface State extends Data {
@@ -35,7 +35,25 @@ export function paymentDetail(paymentId: string): PaymentDetail | null {
 }
 
 export function caseDetail({ paymentId, ...rest }: StoredCase): CaseDetail {
-  return { ...rest, payment: paymentId ? paymentDetail(paymentId) : null };
+  const payment = paymentId ? paymentDetail(paymentId) : null;
+  return { ...rest, payment, refund: payment && refundOf(payment) };
+}
+
+/** A fixed answer in the right shape. The real rules are tested in the backend. */
+function refundOf({ amount_paise }: PaymentDetail): RefundAnswer {
+  return {
+    outcome: "DUE",
+    calculation: {
+      refund_paise: amount_paise,
+      compensation_paise: 0,
+      total_paise: amount_paise,
+      reversal_due_by: "2026-12-26",
+      days_allowed: 5,
+      days_late: 0,
+      compensation_per_day_paise: 10_000,
+      calculated_for: "2026-12-23",
+    },
+  };
 }
 
 export function findCase(text: string): StoredCase {

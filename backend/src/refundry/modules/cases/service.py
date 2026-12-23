@@ -1,6 +1,6 @@
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -31,6 +31,7 @@ from refundry.modules.cases.schemas import (
 from refundry.modules.cases.transitions import check_can_link_payment, check_transition
 from refundry.modules.payments.schemas import LinkedCase, LinkedCaseLookup
 from refundry.modules.payments.service import PaymentService
+from refundry.modules.rules.service import refund_for
 
 
 def linked_case_lookup(db: Session) -> LinkedCaseLookup:
@@ -79,9 +80,11 @@ def _base_fields(case: Case, users: Mapping[UUID, UserRef]) -> dict[str, Any]:
 
 
 class CaseService:
-    def __init__(self, db: Session, payments: PaymentService) -> None:
+    def __init__(self, db: Session, payments: PaymentService, today: date) -> None:
+        """`today` is the date in India."""
         self._db = db
         self._payments = payments
+        self._today = today
 
     def search(self, query: CaseListQuery) -> CaseList:
         rows, total = repository.search(self._db, query)
@@ -201,10 +204,12 @@ class CaseService:
     def _detail(self, case: Case) -> CaseDetail:
         ids = {case.created_by_id, *([case.assignee_id] if case.assignee_id else [])}
         users = auth.user_refs(self._db, ids)
+        payment = self._payments.get(case.payment_id) if case.payment_id else None
         return CaseDetail(
             **_base_fields(case, users),
             complaint=case.complaint,
-            payment=self._payments.get(case.payment_id) if case.payment_id else None,
+            payment=payment,
+            refund=refund_for(payment, self._today) if payment else None,
             created_by=users[case.created_by_id],
             updated_at=case.updated_at,
         )

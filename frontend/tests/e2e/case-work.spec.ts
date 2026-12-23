@@ -96,9 +96,29 @@ test("a stuck payment shows its debit, failed credit and missing reversal", asyn
   await expect(stops.nth(2)).toContainText("No reversal recorded");
   await expect(stops.nth(2)).not.toContainText(/[₹\d]/);
 
-  for (const name of ["Refund calculation", "Approval", "Complaint reading"]) {
+  for (const name of ["Approval", "Complaint reading"]) {
     const panel = page.getByRole("region", { name, exact: true });
     await expect(panel).toContainText("Not built yet");
     await expect(panel).not.toContainText(/[₹\d]/);
   }
+});
+
+test("a case shows what its payment is owed", async ({ page }) => {
+  await signIn(page, "asha");
+  const refund = page.getByRole("region", { name: "Refund", exact: true });
+
+  // To a person: paid on 8 December, due on the 9th, reversed on the 12th.
+  await openCase(page, "634212340008");
+  await expect(refund).toContainText("reversed on 12 Dec 2026");
+  await expect(refund.getByRole("definition")).toHaveText([
+    "Already returned",
+    "₹300.00",
+    "9 Dec 2026",
+    "3",
+  ]);
+
+  // Not reversed, so the compensation depends on the day this runs. The deadline does not.
+  await openCase(page, "635512340001");
+  await expect(refund).toContainText("₹2,400.00");
+  await expect(refund).toContainText("26 Dec 2026");
 });

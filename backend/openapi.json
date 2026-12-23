@@ -1264,6 +1264,17 @@
               }
             ]
           },
+          "refund": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefundAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the linked payment is owed today. Null when no payment is linked."
+          },
           "created_by": {
             "$ref": "#/components/schemas/UserRef"
           },
@@ -1284,6 +1295,7 @@
           "created_at",
           "complaint",
           "payment",
+          "refund",
           "created_by",
           "updated_at"
         ],
@@ -1987,6 +1999,93 @@
           "MERCHANT"
         ],
         "title": "PaymentType"
+      },
+      "RefundAnswer": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/RefundOutcome"
+          },
+          "calculation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefundCalculation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the payment did not fail, or its record contradicts itself."
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "calculation"
+        ],
+        "title": "RefundAnswer"
+      },
+      "RefundCalculation": {
+        "properties": {
+          "refund_paise": {
+            "type": "integer",
+            "title": "Refund Paise",
+            "description": "Zero when the payment has already reversed."
+          },
+          "compensation_paise": {
+            "type": "integer",
+            "title": "Compensation Paise"
+          },
+          "total_paise": {
+            "type": "integer",
+            "title": "Total Paise"
+          },
+          "reversal_due_by": {
+            "type": "string",
+            "format": "date",
+            "title": "Reversal Due By"
+          },
+          "days_allowed": {
+            "type": "integer",
+            "title": "Days Allowed",
+            "description": "Days after the payment date."
+          },
+          "days_late": {
+            "type": "integer",
+            "title": "Days Late"
+          },
+          "compensation_per_day_paise": {
+            "type": "integer",
+            "title": "Compensation Per Day Paise"
+          },
+          "calculated_for": {
+            "type": "string",
+            "format": "date",
+            "title": "Calculated For",
+            "description": "The reversal date, or today in India if the payment has not reversed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "refund_paise",
+          "compensation_paise",
+          "total_paise",
+          "reversal_due_by",
+          "days_allowed",
+          "days_late",
+          "compensation_per_day_paise",
+          "calculated_for"
+        ],
+        "title": "RefundCalculation"
+      },
+      "RefundOutcome": {
+        "type": "string",
+        "enum": [
+          "DUE",
+          "REVERSED",
+          "NOT_FAILED",
+          "INCONSISTENT"
+        ],
+        "title": "RefundOutcome"
       },
       "Role": {
         "type": "string",

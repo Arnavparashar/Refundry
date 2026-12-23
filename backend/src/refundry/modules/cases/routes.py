@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 
-from refundry.core.clock import CurrentClock
+from refundry.core.clock import CurrentClock, india_date
 from refundry.core.database import Transaction
 from refundry.core.errors import ErrorCode, error_responses
 from refundry.core.request_id import RequestId
@@ -25,8 +25,8 @@ router = APIRouter(
 )
 
 
-def _case_service(db: Transaction, payments: Payments) -> CaseService:
-    return CaseService(db, payments)
+def _case_service(db: Transaction, payments: Payments, clock: CurrentClock) -> CaseService:
+    return CaseService(db, payments, india_date(clock.now()))
 
 
 def _staff_change(session: StaffChange, request_id: RequestId, clock: CurrentClock) -> Change:

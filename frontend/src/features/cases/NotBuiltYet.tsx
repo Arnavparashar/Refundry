@@ -1,5 +1,4 @@
 const panels = [
-  ["Refund calculation", "The refund, deadline and any compensation, worked out by fixed rules."],
   ["Approval", "An approver will approve or reject the refund here."],
   ["Complaint reading", "The amount, date and payee picked out of the complaint text."],
 ];

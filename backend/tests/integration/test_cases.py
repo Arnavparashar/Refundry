@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from refundry.core.errors import ErrorCode
 from refundry.modules.audit import service as audit
+from tests.clock import FakeClock
 from tests.integration.conftest import SignIn
 from tests.integration.helpers import (
     CASES,
@@ -233,3 +234,41 @@ def test_failed_commit_is_an_error_and_leaves_no_history(staff: TestClient, app:
         event.remove(app.state.sessions, "before_commit", fail)
     assert_error(response, ErrorCode.INTERNAL_ERROR)
     _nothing_changed(staff, case["id"])
+
+
+@pytest.mark.parametrize(
+    ("payment", "outcome", "refund", "compensation"),
+    [
+        ("635512340001", "DUE", 2_400_00, 0),
+        ("634612340011", "DUE", 125_000_00, 900_00),
+        ("634212340008", "REVERSED", 0, 300_00),
+        ("633912340009", "REVERSED", 0, 400_00),
+    ],
+)
+def test_a_case_shows_what_its_payment_is_owed(
+    staff: TestClient, payment: str, outcome: str, refund: int, compensation: int
+) -> None:
+    found = ok(staff.get(CASES, params={"q": payment}))["items"][0]
+    answer = ok(staff.get(f"{CASES}/{found['id']}"))["refund"]
+    assert answer["outcome"] == outcome
+    assert answer["calculation"]["refund_paise"] == refund
+    assert answer["calculation"]["compensation_paise"] == compensation
+
+
+def test_what_is_owed_follows_the_date_in_india(sign_in: SignIn, clock: FakeClock) -> None:
+    # Due by 26 December. India reaches the 27th at 18:30 UTC on the 26th.
+    clock.advance(days=4, hours=11, minutes=59)
+    staff = sign_in("asha")
+
+    def compensation() -> Any:
+        case_id = ok(staff.get(CASES, params={"q": SHOP_PAYMENT}))["items"][0]["id"]
+        return ok(staff.get(f"{CASES}/{case_id}"))["refund"]["calculation"]["compensation_paise"]
+
+    assert compensation() == 0
+    clock.advance(minutes=1)
+    assert compensation() == 100_00
+
+
+def test_a_case_without_a_payment_has_no_refund(staff: TestClient) -> None:
+    found = ok(staff.get(CASES, params={"q": "600000000001"}))["items"][0]
+    assert ok(staff.get(f"{CASES}/{found['id']}"))["refund"] is None

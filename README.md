@@ -5,13 +5,13 @@
 A refund desk for UPI payments that left the customer's account and never reached the receiver.
 
 Most failed payments reverse on their own. Refundry is for the ones that do not. Bank staff open a
-case from a complaint, find the payment, see what happened to the money, and keep a history of every
-step that cannot be edited.
+case from a complaint, find the payment, and see what happened to the money and what is owed. Every
+step goes into a history that cannot be edited.
 
 > **All data is simulated.** Every bank, person, payment and complaint here is invented. This is a
 > portfolio project, not a product in use, and it makes no claim of regulatory compliance.
 
-![A case: the payment was debited, the credit failed and no reversal is recorded](docs/images/case-detail.png)
+![A case: the payment was debited, the credit failed, and the refund is ten days late with ₹1,000 compensation](docs/images/case-detail.png)
 
 ## Status
 
@@ -21,7 +21,7 @@ step that cannot be edited.
 | Case list, case detail, new case | Working |
 | Payment search and event timeline | Working |
 | Append-only case history | Working |
-| Refund, deadline and compensation rules | Not built yet |
+| Refund, deadline and compensation rules | Working |
 | Approval by a second person | Not built yet |
 | Double-entry ledger, paying each refund exactly once | Not built yet |
 | Reading Hindi, English and Hinglish complaints with AI | Not built yet |
@@ -35,6 +35,9 @@ The order of work is in the [roadmap](docs/ROADMAP.md).
   or delete case history. Each history row commits in the same transaction as the change it records.
 - **One payment, one case.** A unique constraint stops two cases from claiming the same payment, even
   when two people link it at the same moment.
+- **Fixed rules decide what is owed.** The refund, deadline and compensation come from the payment
+  record and a small pure function tested against worked examples. If a record contradicts itself,
+  the app shows no amount and asks staff to check it.
 - **Money is integer paise.** There are no floating-point amounts in the API, database or screens.
 - **Permissions are checked on the server.** Tests call every protected endpoint as staff, as an
   approver and signed out.
@@ -56,6 +59,7 @@ flowchart LR
         auth
         cases --> payments
         cases --> audit
+        cases --> rules
     end
     backend --> DB[("PostgreSQL")]
 ```
@@ -160,5 +164,5 @@ evals/      Plan for measuring complaint reading
 
 - [Product](docs/PRODUCT.md): who it is for and what each screen does
 - [Architecture](docs/ARCHITECTURE.md): modules, data, API, sessions and logs
-- [Refund rules](docs/RULES.md): the RBI turnaround rules to build next, with worked examples
+- [Refund rules](docs/RULES.md): the RBI turnaround rules the app applies, with worked examples
 - [Roadmap](docs/ROADMAP.md) and [decisions](docs/decisions)

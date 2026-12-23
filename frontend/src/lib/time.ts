@@ -31,6 +31,11 @@ export function formatDate(iso: string): string {
   return `${get("day")} ${get("month")} ${get("year")}`;
 }
 
+/** "26 Dec 2026", from a calendar date in India such as "2026-12-26". */
+export function formatDay(day: string): string {
+  return formatDate(`${day}T00:00:00+05:30`);
+}
+
 function count(value: number, unit: string): string {
   return `${value} ${unit}${value === 1 ? "" : "s"}`;
 }

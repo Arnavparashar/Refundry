@@ -23,7 +23,7 @@ All payments, people and complaints in this project are simulated.
 7. A results page reports wrong refunds, missed deadlines and misread complaints against a keyword
    baseline.
 
-The base covers steps 1 and 2. The rest is in the [roadmap](ROADMAP.md).
+Steps 1 to 3 are built. The rest is in the [roadmap](ROADMAP.md).
 
 Out of scope for version one: fraud claims, wrong credits, chargebacks and screenshots.
 
@@ -33,7 +33,7 @@ Out of scope for version one: fraud claims, wrong credits, chargebacks and scree
 |---|---|
 | Login | Username, password, a clear failure message |
 | Case list | Reference, customer, amount, payment type, status, age, assignee. Search, status filter, sort, pagination, all kept in the URL |
-| Case detail | Complaint, linked payment, payment timeline, audit history. Panels for refund calculation, approval and complaint reading say "Not built yet" |
+| Case detail | Complaint, linked payment, payment timeline, refund and compensation, audit history. Panels for approval and complaint reading say "Not built yet" |
 | New case | Customer name, complaint, optional payment reference |
 
 A case has a customer name of its own because it can be opened before any payment is found.
