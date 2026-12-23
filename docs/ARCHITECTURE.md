@@ -1,0 +1,129 @@
+# Architecture
+
+A modular monolith: one FastAPI backend, one React frontend, one PostgreSQL database.
+
+```mermaid
+flowchart LR
+    UI[React app] -->|JSON, session cookie| API[FastAPI]
+    API --> auth & cases & payments & audit
+    cases --> payments
+    cases --> audit
+    auth & cases & payments & audit --> DB[(PostgreSQL)]
+    rules -.-> payments
+    refunds -.-> rules
+    refunds -.-> ledger
+    intake_ai -.-> cases
+```
+
+Dotted parts are typed interfaces only.
+
+## Modules
+
+Each module owns its tables. Other modules call its service and never read its tables. A database
+foreign key across modules is allowed; a query across them is not.
+
+| Module | Owns | Does |
+|---|---|---|
+| `auth` | `users`, `sessions` | Login, logout, current user, role checks |
+| `payments` | `payments`, `payment_events` | Lookup and timeline. Read-only through the API |
+| `cases` | `cases` | Create, list, start, link a payment |
+| `audit` | `case_events` | Append and read a case's history |
+| `rules`, `refunds`, `ledger`, `intake_ai` | nothing yet | Interface only |
+
+Inside a module: `routes.py`, `schemas.py`, `service.py`, `repository.py`, `models.py`.
+
+## Data
+
+- Primary keys are UUIDs. People use references: cases `RF-000123`, payments a 12-digit number.
+- Money is a `BIGINT` of paise. Times are `TIMESTAMPTZ` in UTC.
+- `payments`: reference (unique), amount, type (`PERSON`, `MERCHANT`), payer and payee name, payer
+  and payee UPI ID, time of payment.
+- `payment_events`: kind (`DEBIT`, `CREDIT`, `REVERSAL`), outcome (`SUCCEEDED`, `FAILED`), amount,
+  time. A payment has at most one successful event of each kind.
+- `cases`: reference, customer name, complaint, reported payment reference, linked payment, status,
+  assignee, creator, times. **A payment can be linked to one case only**, so two cases can never
+  claim the same refund.
+- `case_events`: case, actor, kind (`CASE_CREATED`, `INVESTIGATION_STARTED`, `PAYMENT_LINKED`),
+  details, request ID, time.
+
+UPI IDs are masked by the server (`ra***@simbank`) in every API response and log.
+
+## Database roles
+
+`refundry_owner` owns the schema and runs migrations. The API connects as `refundry_app`, which has
+no right to update, delete or truncate `case_events`.
+
+## Case status
+
+`NEW → INVESTIGATING` is the only move allowed now. `AWAITING_APPROVAL`, `APPROVED`, `REFUNDED`,
+`REJECTED` and `CLOSED` exist as values, and the server refuses to enter them.
+
+- Starting a case makes that person the assignee.
+- A payment can be linked or replaced while a case is `NEW` or `INVESTIGATING`.
+- Creating a case with a reference that matches a payment links it. If nothing matches, the case is
+  still created and keeps the reported reference.
+
+## API
+
+Base path `/api/v1`. The OpenAPI schema (`backend/openapi.json`) is the contract; frontend types
+are generated from it.
+
+| Method | Path | Who |
+|---|---|---|
+| POST | `/auth/login` | Anyone |
+| POST | `/auth/logout` | Signed in |
+| GET | `/auth/me` | Signed in |
+| GET | `/cases` | Signed in |
+| POST | `/cases` | Staff |
+| GET | `/cases/{id}` | Signed in |
+| POST | `/cases/{id}/start` | Staff |
+| POST | `/cases/{id}/payment` | Staff |
+| GET | `/cases/{id}/events` | Signed in |
+| GET | `/payments` | Signed in |
+| GET | `/payments/{id}` | Signed in |
+| GET | `/health/live`, `/health/ready` (no base path) | Anyone |
+
+- **Lists** take `page` (from 1) and `page_size` (25, at most 100) and return `items`, `page`,
+  `page_size`, `total`.
+- **Case list** also takes `q` (case reference, customer or reported payment reference), `status`
+  (repeatable), `sort` (`created_at`, `reference`, `customer_name`, `status`) and `order`
+  (`asc`, `desc`). It does not sort by amount, because amount belongs to `payments`.
+- **Payment search** takes `reference`, `amount_paise` and `date` (an India calendar date), and
+  needs at least one.
+
+Every error has one shape:
+
+```json
+{
+  "error": {
+    "code": "PAYMENT_ALREADY_LINKED",
+    "message": "That payment is already linked to case RF-000012.",
+    "request_id": "…",
+    "fields": [{ "field": "reference", "message": "…" }]
+  }
+}
+```
+
+| Status | Codes |
+|---|---|
+| 401 | `NOT_AUTHENTICATED`, `INVALID_CREDENTIALS` |
+| 403 | `FORBIDDEN`, `CSRF_FAILED` |
+| 404 | `CASE_NOT_FOUND`, `PAYMENT_NOT_FOUND`, `NOT_FOUND` |
+| 409 | `INVALID_TRANSITION`, `PAYMENT_ALREADY_LINKED` |
+| 422 | `VALIDATION_FAILED` |
+| 429 | `TOO_MANY_ATTEMPTS` (with `Retry-After`) |
+| 500, 503 | `INTERNAL_ERROR`, `NOT_READY` |
+
+## Sessions and CSRF
+
+- Login sets a random session token in a `Secure`, `HttpOnly`, `SameSite=Lax` cookie. The database
+  stores only its SHA-256 hash. Sessions end after 8 hours or at logout.
+- Login and `/auth/me` return a `csrf_token` tied to the session. Every state-changing request sends
+  it in `X-CSRF-Token`. Login has no session yet, so it checks the `Origin` header instead.
+- After 5 failed logins in 15 minutes, a username and address pair is locked out for the rest of the
+  window. Counters are in memory, which is correct for one API process only.
+
+## Requests and logs
+
+Each request gets an ID, returned in `X-Request-ID`, in errors, in logs and in audit rows. Logs are
+JSON and never contain passwords, tokens, complaint text or full UPI IDs.
