@@ -17,6 +17,22 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: refundry
+          POSTGRES_USER: refundry_owner
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U refundry_owner -d refundry"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_OWNER_PASSWORD: ci-only
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -30,8 +46,9 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run python -m mypy
       - run: uv run python -m pytest tests/unit
+      - run: uv run python -m pytest tests/integration
 
-  contract:
+  frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -49,3 +66,8 @@ jobs:
       - run: npm ci
       - name: Generated API types match the contract
         run: npm run gen:api && git diff --exit-code src/lib/api-types.ts
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

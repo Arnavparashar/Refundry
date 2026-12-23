@@ -3,7 +3,7 @@
 from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from http import HTTPStatus
-from typing import Any, NoReturn
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -28,7 +28,6 @@ class ErrorCode(StrEnum):
     VALIDATION_FAILED = "VALIDATION_FAILED"
     TOO_MANY_ATTEMPTS = "TOO_MANY_ATTEMPTS"
     INTERNAL_ERROR = "INTERNAL_ERROR"
-    NOT_IMPLEMENTED = "NOT_IMPLEMENTED"
     NOT_READY = "NOT_READY"
 
 
@@ -46,7 +45,6 @@ STATUS: Mapping[ErrorCode, HTTPStatus] = {
     ErrorCode.VALIDATION_FAILED: HTTPStatus.UNPROCESSABLE_ENTITY,
     ErrorCode.TOO_MANY_ATTEMPTS: HTTPStatus.TOO_MANY_REQUESTS,
     ErrorCode.INTERNAL_ERROR: HTTPStatus.INTERNAL_SERVER_ERROR,
-    ErrorCode.NOT_IMPLEMENTED: HTTPStatus.NOT_IMPLEMENTED,
     ErrorCode.NOT_READY: HTTPStatus.SERVICE_UNAVAILABLE,
 }
 
@@ -83,10 +81,6 @@ class AppError(Exception):
         self.message = message
         self.fields = list(fields)
         self.headers = headers
-
-
-def not_implemented() -> NoReturn:
-    raise AppError(ErrorCode.NOT_IMPLEMENTED, "This part of the API is not built yet.")
 
 
 def error_responses(*codes: ErrorCode) -> dict[int | str, dict[str, Any]]:
@@ -144,7 +138,7 @@ _MESSAGES = {
     "date_parsing": "Enter a date as YYYY-MM-DD.",
     "date_from_datetime_parsing": "Enter a date as YYYY-MM-DD.",
     "date_from_datetime_inexact": "Enter a date as YYYY-MM-DD.",
-    "json_invalid": "The request is not valid JSON.",
+    "model_attributes_type": "The request is not a valid JSON object.",
     "extra_forbidden": "The request has a field that is not allowed.",
 }
 

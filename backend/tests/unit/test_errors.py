@@ -1,6 +1,6 @@
 import logging
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 import pytest
 from fastapi import FastAPI
@@ -59,7 +59,9 @@ def test_unhandled_exception_hides_its_text(
     error = error_of(response, 500, ErrorCode.INTERNAL_ERROR)
     assert submitted not in response.text
     assert submitted not in caplog.text
-    assert error["request_id"] in caplog.text
+    [fields] = [vars(record)["fields"] for record in caplog.records if record.levelname == "ERROR"]
+    assert fields["request_id"] == error["request_id"]
+    assert fields["error"] == "RuntimeError"
 
 
 def test_request_id_comes_from_the_server(client: TestClient) -> None:
@@ -133,28 +135,3 @@ def test_payment_search_filters(client: TestClient) -> None:
         "amount_paise": "Enter a whole number.",
         "date": "Enter a date as YYYY-MM-DD.",
     }
-
-
-def test_valid_requests_reach_the_placeholders(client: TestClient) -> None:
-    case = f"{CASES}/{uuid4()}"
-    create = {
-        "customer_name": "Asha",
-        "complaint": "Money left my account",
-        "payment_reference": "",
-    }
-    responses = [
-        client.post(LOGIN, json={"username": "asha", "password": "x"}),
-        client.post("/api/v1/auth/logout"),
-        client.get("/api/v1/auth/me"),
-        client.get(f"{CASES}?status=NEW&status=INVESTIGATING&q=asha"),
-        client.post(CASES, json=create),
-        client.get(case),
-        client.post(f"{case}/start"),
-        client.post(f"{case}/payment", json={"payment_id": str(uuid4())}),
-        client.get(f"{case}/events"),
-        client.get(f"{PAYMENTS}?date=2026-12-21"),
-        client.get(f"{PAYMENTS}/{uuid4()}"),
-        client.get("/health/ready"),
-    ]
-    for response in responses:
-        error_of(response, 501, ErrorCode.NOT_IMPLEMENTED)
