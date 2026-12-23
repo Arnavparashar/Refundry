@@ -26,7 +26,7 @@ export function CaseListPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4">
         <PageHeading title="Cases">Cases</PageHeading>
         <CaseFilters
           text={text}
@@ -72,7 +72,7 @@ export function CaseListPage() {
         </div>
       )}
       {cases.data?.items.length === 0 && (
-        <div className="border-t border-ink py-6">
+        <div className="rounded-lg border border-rule bg-panel px-4 py-6">
           {cases.data.total > 0 ? (
             <Empty title="There is nothing on this page.">
               <Button

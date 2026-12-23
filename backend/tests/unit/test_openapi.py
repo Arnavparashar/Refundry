@@ -12,13 +12,14 @@ OPERATIONS = {
     "getCase": ("get", "/api/v1/cases/{case_id}"),
     "startCase": ("post", "/api/v1/cases/{case_id}/start"),
     "linkPayment": ("post", "/api/v1/cases/{case_id}/payment"),
+    "enterDemo": ("post", "/api/v1/auth/demo"),
     "listCaseEvents": ("get", "/api/v1/cases/{case_id}/events"),
     "searchPayments": ("get", "/api/v1/payments"),
     "getPayment": ("get", "/api/v1/payments/{payment_id}"),
     "healthLive": ("get", "/health/live"),
     "healthReady": ("get", "/health/ready"),
 }
-PUBLIC = {"login", "healthLive", "healthReady"}
+PUBLIC = {"login", "enterDemo", "healthLive", "healthReady"}
 
 
 def test_committed_file_is_current(app: FastAPI) -> None:

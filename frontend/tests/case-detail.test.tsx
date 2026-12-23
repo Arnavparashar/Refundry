@@ -135,7 +135,10 @@ describe("for an approver", () => {
     await waitFor(() => {
       expect(history()).toHaveTextContent("opened the case");
     });
-    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Sign out"]);
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Staff",
+      "Approver",
+    ]);
     expect(screen.queryByRole("link", { name: "New case" })).not.toBeInTheDocument();
   });
 

@@ -5,7 +5,7 @@ import { ApiError, toApiError } from "./errors";
 let csrfToken: string | null = null;
 
 /** The session query calls this whenever the server hands out a session. */
-export function setCsrfToken(token: string | null) {
+export function setCsrfToken(token: string) {
   csrfToken = token;
 }
 
@@ -15,8 +15,8 @@ export const api = createClient<paths>({
 });
 
 api.use({
-  onRequest({ request, schemaPath }) {
-    if (request.method === "POST" && schemaPath !== "/api/v1/auth/login" && csrfToken) {
+  onRequest({ request }) {
+    if (request.method === "POST" && csrfToken) {
       request.headers.set("X-CSRF-Token", csrfToken);
     }
     return request;

@@ -1,10 +1,10 @@
-export function SimulatedNotice() {
+/** `className` gives it the width of the page below, so their edges line up. */
+export function SimulatedNotice({ className }: { className: string }) {
   return (
-    <aside
-      aria-label="About this data"
-      className="flex flex-wrap items-center gap-x-3 bg-band px-4 py-0.5 text-xs text-soft sm:px-6"
-    >
-      <p>Simulated data. No real payments, people or banks.</p>
+    <aside aria-label="About this data" className="bg-raised text-xs text-soft">
+      <p className={`mx-auto w-full py-0.5 ${className}`}>
+        Simulated data. No real payments, people or banks.
+      </p>
     </aside>
   );
 }

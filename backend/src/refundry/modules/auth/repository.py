@@ -12,6 +12,10 @@ def user_by_username(db: Session, username: str) -> User | None:
     return db.scalar(select(User).where(User.username == username))
 
 
+def first_user_with_role(db: Session, role: str) -> User | None:
+    return db.scalar(select(User).where(User.role == role).order_by(User.username).limit(1))
+
+
 def users_by_id(db: Session, ids: Collection[UUID]) -> Sequence[User]:
     return db.scalars(select(User).where(User.id.in_(ids))).all()
 
@@ -27,6 +31,10 @@ def live_session(db: Session, token_hash: bytes, now: datetime) -> tuple[UserSes
 
 def delete_session(db: Session, session_id: UUID) -> None:
     db.execute(delete(UserSession).where(UserSession.id == session_id))
+
+
+def delete_session_with_token(db: Session, token_hash: bytes) -> None:
+    db.execute(delete(UserSession).where(UserSession.token_hash == token_hash))
 
 
 def delete_expired_sessions(db: Session, now: datetime) -> None:

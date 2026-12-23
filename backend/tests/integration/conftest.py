@@ -62,6 +62,7 @@ def settings() -> Settings:
         db_app_password=SecretStr(secrets.token_urlsafe()),
         allowed_origins=frozenset({ORIGIN}),
         cookie_secure=True,
+        demo_access=False,
     )
 
 

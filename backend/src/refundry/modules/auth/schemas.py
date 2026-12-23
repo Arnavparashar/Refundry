@@ -34,6 +34,10 @@ class LoginRequest(RequestBody):
     password: Annotated[str, Field(min_length=1, max_length=256, repr=False)]
 
 
+class DemoRequest(RequestBody):
+    role: Role
+
+
 class SessionResponse(BaseModel):
     user: SessionUser
     csrf_token: str = Field(

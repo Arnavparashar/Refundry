@@ -59,7 +59,22 @@ def login(
     if not _password_matches(user, body.password) or user is None:
         raise AppError(ErrorCode.INVALID_CREDENTIALS, "The username or password is not correct.")
     limiter.succeeded((username, address))
+    return _open_session(db, now, user)
 
+
+def enter_demo(
+    db: Session, now: datetime, role: Role, old_token: str | None
+) -> tuple[str, CurrentSession]:
+    """Open a session with no password. The caller checks that the demo is on."""
+    user = repository.first_user_with_role(db, role.value)
+    if user is None:
+        raise AppError(ErrorCode.NOT_FOUND, "The demo has no user with this role.")
+    if old_token:
+        repository.delete_session_with_token(db, hash_session_token(old_token))
+    return _open_session(db, now, user)
+
+
+def _open_session(db: Session, now: datetime, user: User) -> tuple[str, CurrentSession]:
     repository.delete_expired_sessions(db, now)
     token = new_session_token()
     session = UserSession(
@@ -76,7 +91,7 @@ def login(
 def find_session(db: Session, now: datetime, token: str | None) -> CurrentSession:
     found = repository.live_session(db, hash_session_token(token), now) if token else None
     if token is None or found is None:
-        raise AppError(ErrorCode.NOT_AUTHENTICATED, "Sign in to continue.")
+        raise AppError(ErrorCode.NOT_AUTHENTICATED, "Your session has ended. Try again.")
     session, user = found
     return CurrentSession(session.id, _session_user(user), csrf_token_for(token))
 

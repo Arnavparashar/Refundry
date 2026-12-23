@@ -2,7 +2,7 @@
 
 | Stage | State |
 |---|---|
-| Base: login, cases, payment lookup, audit history | Done |
+| Base: roles, cases, payment lookup, audit history | Done |
 | 1. Refund rules | Done |
 | 2. Approval | Not built yet |
 | 3. Ledger and exactly-once payment | Not built yet |

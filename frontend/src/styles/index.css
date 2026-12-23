@@ -52,24 +52,26 @@
   --font-sans: "Anek", "Nirmala UI", "Noto Sans Devanagari", sans-serif;
 
   --color-*: initial;
-  --color-white: #ffffff;
-  --color-paper: #f5f8f8;
-  --color-band: #e6ecee;
-  --color-rule: #cdd7da;
-  --color-edge: #75848b;
-  --color-ink: #10171b;
-  --color-soft: #4a5860;
+  /* Warm charcoal, lighter the closer a surface is to the reader. */
+  --color-page: #131210;
+  --color-panel: #1c1a17;
+  --color-raised: #27241f;
+  --color-field: #0f0e0c;
+  --color-rule: #37332c;
+  --color-edge: #857c6f;
+  --color-ink: #f5f1ea;
+  --color-soft: #b5aca0;
 
-  /* Stamp-pad violet. Only for actions, links and focus. */
-  --color-accent: #5a2a72;
-  --color-accent-deep: #431d57;
-  --color-accent-wash: #ece4f0;
+  /* Orange means one of two things: something to press, or money that is late. */
+  --color-accent: #ff9142;
+  --color-accent-bright: #ffab6e;
+  --color-on-accent: #1d0f04;
 
-  --color-new: #1d5880;
-  --color-working: #7a4b00;
-  --color-done: #1f6143;
-  --color-open: #a0321c;
-  --color-open-wash: #f8e9e5;
+  --color-new: #82c5f2;
+  --color-working: #ecce5b;
+  --color-done: #6fd89f;
+  --color-open: #ff8a90;
+  --color-open-wash: #32191b;
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.125rem;
@@ -83,15 +85,19 @@
   --text-xl--line-height: 1.75rem;
   --text-2xl: 1.625rem;
   --text-2xl--line-height: 2rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.625rem;
 
   --spacing: 0.25rem;
-  --radius-sm: 3px;
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
 }
 
 @layer base {
   html {
-    color-scheme: light;
-    background: var(--color-paper);
+    color-scheme: dark;
+    background: var(--color-page);
   }
 
   body {
@@ -109,7 +115,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 
@@ -142,16 +148,16 @@
   text-underline-offset: 3px;
 
   &:hover {
-    color: var(--color-accent-deep);
+    color: var(--color-accent-bright);
     text-decoration-thickness: 2px;
   }
 }
 
 @utility control {
-  height: 2.125rem;
+  height: 2.25rem;
   border: 1px solid var(--color-edge);
   border-radius: var(--radius-sm);
-  background: var(--color-white);
+  background: var(--color-field);
   padding-inline: 0.625rem;
 
   &[aria-invalid="true"] {

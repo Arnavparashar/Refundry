@@ -60,7 +60,7 @@ export function PaymentSearch({ caseId, isReplacing, linkingId, error, onChoose 
   }
 
   return (
-    <div className="border-b border-ink pt-3 pb-1">
+    <div className="border-b border-rule pt-3 pb-1">
       <form ref={formRef} noValidate onSubmit={submit} aria-label="Find a payment">
         <p>Fill in at least one. A payment must match everything you enter.</p>
         <div className="mt-2 flex flex-wrap items-start gap-x-4 gap-y-3">

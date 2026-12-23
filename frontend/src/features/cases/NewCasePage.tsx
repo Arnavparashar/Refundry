@@ -1,14 +1,12 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { useRef, useState, type SyntheticEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/Button";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { Field } from "@/components/Field";
 import { MessagePage } from "@/components/MessagePage";
 import { PageHeading } from "@/components/PageHeading";
-import { hasSessionEnded, useUser } from "@/features/auth/session";
+import { useUser } from "@/features/auth/session";
 import { ApiError, hasCode } from "@/lib/errors";
-import { draftOf, dropDraft, keepDraft } from "./draft";
 import { HoldingCase } from "./HoldingCase";
 import {
   checkNewCase,
@@ -26,7 +24,7 @@ export function NewCasePage() {
   if (user.role !== "STAFF") {
     return (
       <MessagePage title="You cannot open cases">
-        <p>Only staff can open a case. Your account is for approvals and can read every case.</p>
+        <p>Only staff can open a case. To open one, switch to Staff at the top.</p>
         <p>
           <Link to="/cases" className="link">
             Go to all cases
@@ -35,26 +33,17 @@ export function NewCasePage() {
       </MessagePage>
     );
   }
-  return <NewCaseFormView userId={user.id} />;
+  return <NewCaseFormView />;
 }
 
 const blank: NewCaseForm = { customer_name: "", complaint: "", payment_reference: "" };
 
-function NewCaseFormView({ userId }: { userId: string }) {
+function NewCaseFormView() {
   const navigate = useNavigate();
   const create = useCreateCase();
   const formRef = useRef<HTMLFormElement>(null);
-  const client = useQueryClient();
-  const [form, setForm] = useState(() => draftOf(userId) ?? blank);
-  const latestForm = useRef(form);
+  const [form, setForm] = useState(blank);
   const [problems, setProblems] = useState<NewCaseProblems>({});
-
-  useEffect(() => {
-    dropDraft();
-    return () => {
-      if (hasSessionEnded(client)) keepDraft(userId, latestForm.current);
-    };
-  }, [client, userId]);
 
   function show(next: NewCaseProblems): boolean {
     setProblems(next);
@@ -81,8 +70,7 @@ function NewCaseFormView({ userId }: { userId: string }) {
     name,
     value: form[name],
     onChange: (event: { target: { value: string } }) => {
-      latestForm.current = { ...form, [name]: event.target.value };
-      setForm(latestForm.current);
+      setForm({ ...form, [name]: event.target.value });
     },
   });
   const isOnFields =
@@ -90,13 +78,13 @@ function NewCaseFormView({ userId }: { userId: string }) {
     Object.keys(problemsFromServer(create.error.fields)).length > 0;
 
   return (
-    <div className="max-w-2xl py-3">
+    <div className="mx-auto max-w-2xl py-5">
       <PageHeading title="New case">New case</PageHeading>
       <form
         ref={formRef}
         noValidate
         onSubmit={submit}
-        className="mt-3 space-y-5 border-t border-ink pt-4"
+        className="mt-3 space-y-5 rounded-lg border border-rule bg-panel p-4 sm:p-6"
       >
         <Field label="Customer name" error={problems.customer_name}>
           {(control) => (

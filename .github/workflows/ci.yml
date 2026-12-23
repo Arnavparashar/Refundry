@@ -127,6 +127,11 @@ jobs:
         run: docker compose up -d --build --wait 2>&1 | tee up.log
       - name: The web server reaches the API and its database
         run: curl --fail --silent --show-error http://localhost:8080/health/ready
+      - name: A visitor enters without a password
+        run: >
+          curl --fail --silent --show-error --output /dev/null
+          -H 'Origin: http://localhost:8080' -H 'Content-Type: application/json'
+          -d '{"role":"STAFF"}' http://localhost:8080/api/v1/auth/demo
       - name: Staff can sign in, and a false address does not avoid the login limit
         shell: bash
         run: |

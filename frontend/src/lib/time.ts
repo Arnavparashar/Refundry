@@ -36,6 +36,11 @@ export function formatDay(day: string): string {
   return formatDate(`${day}T00:00:00+05:30`);
 }
 
+/** Whole days from one calendar date to another. */
+export function daysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / DAY;
+}
+
 function count(value: number, unit: string): string {
   return `${value} ${unit}${value === 1 ? "" : "s"}`;
 }

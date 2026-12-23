@@ -79,6 +79,7 @@ are generated from it.
 | Method | Path | Who |
 |---|---|---|
 | POST | `/auth/login` | Anyone |
+| POST | `/auth/demo` | Anyone, when `DEMO_ACCESS` is on |
 | POST | `/auth/logout` | Signed in |
 | GET | `/auth/me` | Signed in |
 | GET | `/cases` | Signed in |
@@ -131,6 +132,10 @@ Every error has one shape:
   it in `X-CSRF-Token`. Login has no session yet, so it checks the `Origin` header instead.
 - After 5 failed logins in 15 minutes, a username and address pair is locked out for the rest of the
   window. Counters are in memory, which is correct for one API process only.
+
+- With `DEMO_ACCESS` on, `/auth/demo` starts the same kind of session without a password, and the app
+  uses it on arrival. It is off by default. See
+  [decision 6](decisions/0006-open-demo.md).
 
 ## Requests and logs
 

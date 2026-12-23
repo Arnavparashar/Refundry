@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { caseIdOf, openCase, paymentIdOf, postFromPage, signIn, submitSignIn } from "./helpers";
+import { caseIdOf, openCase, paymentIdOf, postFromPage, enter } from "./helpers";
 
 test("an approver can read cases but not change them", async ({ page }) => {
-  await signIn(page, "vikram");
+  await enter(page, "Approver");
   await expect(page.getByRole("link", { name: /^RF-\d+$/ }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "New case" })).toHaveCount(0);
 
@@ -31,45 +31,35 @@ test("an approver can read cases but not change them", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Open case" })).toHaveCount(0);
 });
 
-test("a case needs a session, before signing in and after signing out", async ({
+test("the API needs a session, and a visitor whose session is gone gets a new one", async ({
   page,
   context,
   request,
 }) => {
-  await signIn(page, "asha");
+  await enter(page, "Staff");
   await openCase(page, "635412340018");
   const address = page.url();
-  const caseApi = `/api/v1/cases/${caseIdOf(page)}`;
   const complaint = page.getByText("Paid ₹7,999 for books.");
   await expect(complaint).toBeVisible();
 
-  // Leaving the page first ends any request it still had open.
-  await page.goto("about:blank");
-  await context.clearCookies();
-  const caseReplies: number[] = [];
-  page.on("response", (response) => {
-    if (response.url().includes("/api/v1/cases")) caseReplies.push(response.status());
-  });
-  await page.goto(address);
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-  await expect(complaint).toHaveCount(0);
-  expect(caseReplies.filter((status) => status !== 401)).toEqual([]);
-
   // `request` has no cookies of its own.
+  const caseApi = `/api/v1/cases/${caseIdOf(page)}`;
   for (const path of [caseApi, `${caseApi}/events`]) {
     const reply = await request.get(path);
     expect(reply.status()).toBe(401);
     expect(await reply.json()).toMatchObject({ error: { code: "NOT_AUTHENTICATED" } });
   }
 
-  await submitSignIn(page, "asha");
+  await context.clearCookies();
+  await page.goto(address);
   await expect(complaint).toBeVisible();
   expect(page.url()).toBe(address);
+});
 
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL("/login");
-  await page.goBack();
-  await expect(page).toHaveURL(/\/login\?next=/);
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-  await expect(complaint).toHaveCount(0);
+test("the landing page leads into the app with no login", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("main").getByRole("link", { name: "Open the desk" }).click();
+  await expect(page.getByRole("heading", { name: "Cases", exact: true })).toBeFocused();
+  await page.getByRole("link", { name: "Refundry" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("The money left.");
 });

@@ -4,12 +4,10 @@ import { seed, users, type Data, type StoredCase } from "./seed";
 interface State extends Data {
   user: SessionUser | null;
   csrfToken: string;
-  /** Times of failed logins, by username. */
-  failures: Record<string, number[]>;
 }
 
 function fresh(): State {
-  return { ...seed(Date.now()), user: null, csrfToken: "", failures: {} };
+  return { ...seed(Date.now()), user: null, csrfToken: "" };
 }
 
 /** The mock server's memory. Handlers change it, so later requests see the change. */

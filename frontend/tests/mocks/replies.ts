@@ -38,7 +38,7 @@ export function invalid(fields: FieldError[], message = "Some details are missin
 }
 
 export function refuseSignedOut() {
-  return db.user ? null : fail("NOT_AUTHENTICATED", "Sign in to continue.");
+  return db.user ? null : fail("NOT_AUTHENTICATED", "Your session has ended. Try again.");
 }
 
 /** The checks before any change to a case: signed in, CSRF token, then staff. */

@@ -14,7 +14,10 @@ interface Props {
 export function ErrorNotice({ error, title, onRetry, children }: Props) {
   const known = error instanceof ApiError ? error : null;
   return (
-    <div role="alert" className="flex gap-2.5 border-l-3 border-open bg-open-wash px-3 py-2.5">
+    <div
+      role="alert"
+      className="flex gap-2.5 rounded-sm border border-open bg-open-wash px-3 py-2.5"
+    >
       <FaultIcon className="mt-1 text-open" />
       <div className="min-w-0">
         {title && <p className="font-semibold">{title}</p>}

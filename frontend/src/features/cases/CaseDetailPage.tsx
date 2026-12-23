@@ -63,8 +63,9 @@ function CaseView({ item }: { item: CaseDetail }) {
   return (
     <article>
       <CaseHeader item={item} />
-      <div className="grid gap-x-10 gap-y-7 pt-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="min-w-0 space-y-7">
+      <div className="grid gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="min-w-0 space-y-6">
+          <CaseRefund item={item} />
           <section aria-labelledby="complaint">
             <h2 id="complaint" className="font-semibold">
               Complaint
@@ -77,7 +78,6 @@ function CaseView({ item }: { item: CaseDetail }) {
             </p>
           </section>
           <CasePayment item={item} />
-          <CaseRefund item={item} />
         </div>
         <div className="min-w-0 space-y-7">
           <CaseHistory caseId={item.id} />
