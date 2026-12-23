@@ -30,6 +30,10 @@ foreign key across modules is allowed; a query across them is not.
 | `audit` | `case_events` | Append and read a case's history |
 | `rules`, `refunds`, `ledger`, `intake_ai` | nothing yet | Interface only |
 
+A payment response shows which case holds it, but `cases` owns that fact. `payments` declares the
+lookup it needs as a small protocol, `cases` implements it, and `main.py` connects them. Imports only
+go from `cases` to `payments`.
+
 Inside a module: `routes.py`, `schemas.py`, `service.py`, `repository.py`, `models.py`.
 
 ## Data
@@ -61,7 +65,9 @@ no right to update, delete or truncate `case_events`.
 - Starting a case makes that person the assignee.
 - A payment can be linked or replaced while a case is `NEW` or `INVESTIGATING`.
 - Creating a case with a reference that matches a payment links it. If nothing matches, the case is
-  still created and keeps the reported reference.
+  still created and keeps the reported reference. If the payment already belongs to another case, the
+  request fails with `PAYMENT_ALREADY_LINKED` and names that case, so staff continue there.
+- Linking the payment a case already has changes nothing and adds no history.
 
 ## API
 
@@ -109,8 +115,9 @@ Every error has one shape:
 | 401 | `NOT_AUTHENTICATED`, `INVALID_CREDENTIALS` |
 | 403 | `FORBIDDEN`, `CSRF_FAILED` |
 | 404 | `CASE_NOT_FOUND`, `PAYMENT_NOT_FOUND`, `NOT_FOUND` |
+| 405 | `METHOD_NOT_ALLOWED` |
 | 409 | `INVALID_TRANSITION`, `PAYMENT_ALREADY_LINKED` |
-| 422 | `VALIDATION_FAILED` |
+| 422 | `VALIDATION_FAILED` (also for an ID that is not a UUID) |
 | 429 | `TOO_MANY_ATTEMPTS` (with `Retry-After`) |
 | 500, 503 | `INTERNAL_ERROR`, `NOT_READY` |
 

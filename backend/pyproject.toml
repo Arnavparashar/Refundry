@@ -1,0 +1,53 @@
+[project]
+name = "refundry"
+version = "0.1.0"
+description = "Refund desk for failed UPI payments, using simulated data"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20,<2",
+    "argon2-cffi>=25.1,<26",
+    "fastapi>=0.168,<1",
+    "psycopg[binary]>=3.3,<4",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "sqlalchemy>=2.1,<3",
+    "uvicorn>=0.58,<1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29,<1",
+    "mypy>=2.5,<3",
+    "pytest>=9.2,<10",
+    "ruff>=0.17,<1",
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/refundry"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+filterwarnings = [
+    "error",
+    # Starlette's test client now prefers the separate httpx2 package. httpx still works.
+    "ignore:Using .httpx. with .starlette.testclient. is deprecated",
+]
