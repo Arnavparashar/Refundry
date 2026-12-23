@@ -23,6 +23,7 @@ def main() -> None:
         db_name=DATABASE,
         db_app_user=f"{DATABASE}_app",
         db_app_password=SecretStr(secrets.token_urlsafe()),
+        demo_access=True,
     )
     owner = create_engine(OwnerSettings(db_name=DATABASE).database_url)
     set_up_database(owner, settings)

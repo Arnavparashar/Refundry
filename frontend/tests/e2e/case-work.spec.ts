@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { caseIdOf, openCase, paymentIdOf, postFromPage, signIn } from "./helpers";
+import { caseIdOf, openCase, paymentIdOf, postFromPage, enter } from "./helpers";
 
 test("staff open a case, link its payment and start investigating", async ({ page }) => {
-  await signIn(page, "meera");
+  await enter(page, "Staff");
   await page.getByRole("link", { name: "New case" }).click();
   await page.getByLabel("Customer name").fill("Tara Example");
   await page.getByLabel("Complaint").fill("Bus ticket payment of 1,499 failed but I was charged.");
@@ -23,14 +23,14 @@ test("staff open a case, link its payment and start investigating", async ({ pag
   const history = page.getByRole("region", { name: "History" }).getByRole("listitem");
   async function expectAllDone() {
     await expect(page.getByRole("main").getByText("Investigating", { exact: true })).toBeVisible();
-    await expect(page.getByText(/^Assignee\s*Meera Nair$/)).toBeVisible();
+    await expect(page.getByText(/^Assignee\s*Asha Rao$/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Start investigating" })).toHaveCount(0);
     await expect(page.getByRole("region", { name: "Payment" })).toContainText("₹1,499.00");
     await expect(history).toHaveCount(3);
     for (const line of [
-      "Meera Nair opened the case with no payment reference.",
-      "Meera Nair linked payment 635512340023.",
-      "Meera Nair started investigating.",
+      "Asha Rao opened the case with no payment reference.",
+      "Asha Rao linked payment 635512340023.",
+      "Asha Rao started investigating.",
     ]) {
       await expect(history.filter({ hasText: line })).toHaveCount(1);
     }
@@ -42,7 +42,7 @@ test("staff open a case, link its payment and start investigating", async ({ pag
 
 test("a payment held by another case cannot be linked", async ({ page }) => {
   const held = "633912340009";
-  await signIn(page, "asha");
+  await enter(page, "Staff");
   await openCase(page, held);
   const holder = /^RF-\d+/.exec(await page.getByRole("heading", { level: 1 }).innerText())?.[0];
   if (!holder) throw new Error("The holding case has no reference.");
@@ -73,7 +73,7 @@ test("a payment held by another case cannot be linked", async ({ page }) => {
 });
 
 test("a Hindi complaint is shown as the customer wrote it", async ({ page }) => {
-  await signIn(page, "asha");
+  await enter(page, "Staff");
   await openCase(page, "634312340019");
   const complaint = page.getByText("मैंने दुकान पर 560 रुपये दिए थे, पैसे कट गए पर दुकानदार को नहीं मिले।", {
     exact: true,
@@ -83,7 +83,7 @@ test("a Hindi complaint is shown as the customer wrote it", async ({ page }) => 
 });
 
 test("a stuck payment shows its debit, failed credit and missing reversal", async ({ page }) => {
-  await signIn(page, "asha");
+  await enter(page, "Staff");
   await openCase(page, "635512340001");
 
   const stops = page.getByRole("list", { name: "Payment timeline" }).getByRole("listitem");
@@ -104,7 +104,7 @@ test("a stuck payment shows its debit, failed credit and missing reversal", asyn
 });
 
 test("a case shows what its payment is owed", async ({ page }) => {
-  await signIn(page, "asha");
+  await enter(page, "Staff");
   const refund = page.getByRole("region", { name: "Refund", exact: true });
 
   // To a person: paid on 8 December, due on the 9th, reversed on the 12th.

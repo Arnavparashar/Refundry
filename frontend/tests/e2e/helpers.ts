@@ -1,19 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 
-const passwords = { asha: "staff-pass", meera: "staff-pass", vikram: "approver-pass" };
-type Username = keyof typeof passwords;
-
-/** Fills in the sign-in page the visitor is already on. */
-export async function submitSignIn(page: Page, username: Username) {
-  await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password").fill(passwords[username]);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
-
-export async function signIn(page: Page, username: Username) {
-  await page.goto("/login");
-  await submitSignIn(page, username);
-  await expect(page.getByRole("heading", { name: "Cases", exact: true })).toBeFocused();
+/** Arrives as any visitor does, then switches role if needed. */
+export async function enter(page: Page, role: "Staff" | "Approver") {
+  await page.goto("/cases");
+  await expect(page.getByRole("heading", { name: "Cases", exact: true })).toBeVisible();
+  const button = page.getByRole("button", { name: role, exact: true });
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
 }
 
 /** Opens the only case that matches a search, such as its reported payment reference. */

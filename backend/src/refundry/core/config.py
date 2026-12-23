@@ -45,6 +45,8 @@ class Settings(_DatabaseSettings):
         frozenset({"http://localhost:5173"})
     )
     cookie_secure: bool = True
+    # Lets anyone in without a password. Only for a public demo on simulated data.
+    demo_access: bool = False
 
     @property
     def database_url(self) -> URL:

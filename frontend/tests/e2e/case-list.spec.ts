@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openCase, signIn } from "./helpers";
+import { openCase, enter } from "./helpers";
 
 test("search and status filter are kept in the address", async ({ page }) => {
-  await signIn(page, "asha");
+  await enter(page, "Staff");
   const search = page.getByRole("searchbox", { name: /^Search cases/ });
   const investigating = page.getByRole("checkbox", { name: "Investigating" });
 
@@ -46,7 +46,7 @@ test.describe("on a phone", () => {
   }
 
   test("the list and a case fit, with the main action in reach", async ({ page }) => {
-    await signIn(page, "asha");
+    await enter(page, "Staff");
     await expect(page.getByRole("link", { name: /^RF-\d+$/ }).first()).toBeVisible();
     await expectNoSidewaysScroll(page);
     const newCase = page.getByRole("link", { name: "New case" });

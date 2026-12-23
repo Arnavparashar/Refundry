@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import { http } from "msw/http";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, expect, it } from "vitest";
 import { checkNewCase } from "@/features/cases/new-case-form";
 import { db, signIn } from "./mocks/db";
 import { invalid } from "./mocks/replies";
@@ -84,37 +84,19 @@ it("puts the server's field problems on their fields", async () => {
   expect(complaint).toBeInvalid();
 });
 
-describe("when the session ends while a case is being written", () => {
-  async function loseSession() {
-    const app = openApp("/cases/new");
-    await app.user.type(await screen.findByLabelText("Complaint"), "Money left, shop got nothing.");
-    await app.user.type(screen.getByLabelText("Customer name"), "Lata Bhosale");
-    db.user = null;
-    await app.user.click(screen.getByRole("button", { name: "Open case" }));
-    await screen.findByLabelText("Username");
-    return app;
-  }
+it("keeps what was written when the session ends, and opens the case on the next try", async () => {
+  const { user, address } = openApp("/cases/new");
+  await user.type(await screen.findByLabelText("Complaint"), "Money left, shop got nothing.");
+  await user.type(screen.getByLabelText("Customer name"), "Lata Bhosale");
+  db.user = null;
+  await user.click(screen.getByRole("button", { name: "Open case" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Your session has ended.");
+  expect(screen.getByLabelText("Complaint")).toHaveValue("Money left, shop got nothing.");
 
-  async function signBackIn(user: Awaited<ReturnType<typeof loseSession>>["user"], name: string) {
-    await user.type(screen.getByLabelText("Username"), name);
-    await user.type(screen.getByLabelText("Password"), "demo");
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
-  }
-
-  it("gives the text back once to the person who wrote it", async () => {
-    const { user } = await loseSession();
-    await signBackIn(user, "asha");
-    expect(await screen.findByLabelText("Complaint")).toHaveValue("Money left, shop got nothing.");
-    expect(screen.getByLabelText("Customer name")).toHaveValue("Lata Bhosale");
-
-    await user.click(screen.getByRole("link", { name: "Cancel" }));
-    await user.click(await screen.findByRole("link", { name: "New case" }));
-    expect(await screen.findByLabelText("Complaint")).toHaveValue("");
+  await waitFor(() => {
+    expect(db.user).not.toBeNull();
   });
-
-  it("never shows it to someone else", async () => {
-    const { user } = await loseSession();
-    await signBackIn(user, "neha");
-    expect(await screen.findByLabelText("Complaint")).toHaveValue("");
-  });
+  await user.click(screen.getByRole("button", { name: "Open case" }));
+  expect(await screen.findByRole("heading", { level: 1, name: /Lata Bhosale/ })).toBeVisible();
+  expect(address()).not.toBe("/cases/new");
 });

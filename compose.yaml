@@ -43,6 +43,7 @@ services:
       DB_HOST: db
       DB_PORT: "5432"
       DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      DEMO_ACCESS: ${DEMO_ACCESS:-false}
       ALLOWED_ORIGINS: http://localhost:${WEB_PORT:-8080}
     depends_on:
       setup:

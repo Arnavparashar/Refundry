@@ -17,7 +17,7 @@ step goes into a history that cannot be edited.
 
 | Part | State |
 |---|---|
-| Sign-in with staff and approver roles | Working |
+| Staff and approver roles, open to visitors without a password | Working |
 | Case list, case detail, new case | Working |
 | Payment search and event timeline | Working |
 | Append-only case history | Working |
@@ -90,12 +90,9 @@ Open `.env` and replace every value that starts with `change-me`. Then start eve
 docker compose up -d --build --wait
 ```
 
-Open <http://localhost:8080> and sign in with the passwords you set in `.env`:
-
-| Username | Role | Password from |
-|---|---|---|
-| `asha`, `meera` | Staff | `DEMO_STAFF_PASSWORD` |
-| `vikram` | Approver | `DEMO_APPROVER_PASSWORD` |
+Open <http://localhost:8080>. There is no login page: visitors start as staff and can switch to
+approver at the top. Setting `DEMO_ACCESS=false` in `.env` closes this, and then only the API's
+password sign-in works.
 
 Stop it with `docker compose down`. Your data is kept.
 
@@ -156,6 +153,7 @@ evals/      Plan for measuring complaint reading
 
 ## Known limits
 
+- Everyone who opens a demo shares the same data, so visitors see the cases others add.
 - Login attempts are counted in memory, so the limit is correct for one API process only.
 - The case list cannot be sorted by amount, because amounts belong to the payments module.
 - One simulated bank holds both sides of every payment.

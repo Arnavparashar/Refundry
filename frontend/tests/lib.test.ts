@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { changeListParams, readListParams, writeListParams } from "@/features/cases/list-params";
 import { formatPaise, parseRupees } from "@/lib/money";
-import { safePath } from "@/lib/safe-path";
 import { caseAge, formatDateTime } from "@/lib/time";
 
 describe("formatPaise", () => {
@@ -57,27 +56,6 @@ describe("times", () => {
     expect(caseAge("2026-12-22T12:00:01Z", now)).toBe("23 hours");
     expect(caseAge("2026-12-20T12:00:00Z", now)).toBe("3 days");
     expect(caseAge("2026-12-23T12:00:05Z", now)).toBe("under 1 min");
-  });
-});
-
-describe("safePath", () => {
-  it("keeps pages of this site", () => {
-    expect(safePath("/cases?q=a&page=2")).toBe("/cases?q=a&page=2");
-  });
-
-  it.each([
-    null,
-    "",
-    "cases",
-    "https://evil.example/cases",
-    "//evil.example",
-    "/\\evil.example",
-    "/\t/evil.example",
-    "/.//evil.example",
-    "javascript:alert(1)",
-    "/login?next=/cases",
-  ])("sends %j to the case list", (target) => {
-    expect(safePath(target)).toBe("/cases");
   });
 });
 

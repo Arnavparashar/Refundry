@@ -6,7 +6,6 @@ export class ApiError extends Error {
   readonly code: ErrorCode | null;
   readonly requestId: string | null;
   readonly fields: FieldError[];
-  readonly retryAfterSeconds: number | null;
 
   constructor(
     message: string,
@@ -15,7 +14,6 @@ export class ApiError extends Error {
       code?: ErrorCode;
       requestId?: string | null;
       fields?: FieldError[];
-      retryAfterSeconds?: number | null;
     } = {},
   ) {
     super(message);
@@ -24,7 +22,6 @@ export class ApiError extends Error {
     this.code = details.code ?? null;
     this.requestId = details.requestId ?? null;
     this.fields = details.fields ?? [];
-    this.retryAfterSeconds = details.retryAfterSeconds ?? null;
   }
 }
 
@@ -49,13 +46,11 @@ export function toApiError(body: unknown, response: Response): ApiError {
     });
   }
   const { code, message, request_id, fields } = body.error;
-  const wait = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
   return new ApiError(message, {
     status,
     code,
     requestId: request_id,
     fields,
-    retryAfterSeconds: Number.isNaN(wait) ? null : wait,
   });
 }
 

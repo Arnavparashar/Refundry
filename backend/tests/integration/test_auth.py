@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
+from refundry.core.config import Settings
 from refundry.core.errors import ErrorCode
 from refundry.core.security import SESSION_COOKIE
 from refundry.modules.auth import service
@@ -13,6 +14,7 @@ from tests.integration.conftest import SignIn
 from tests.integration.helpers import API, assert_error, ok
 
 LOGIN = f"{API}/auth/login"
+DEMO = f"{API}/auth/demo"
 LOGOUT = f"{API}/auth/logout"
 ME = f"{API}/auth/me"
 WRONG = {"username": "asha", "password": "wrong"}
@@ -103,3 +105,34 @@ def test_session_ends_after_eight_hours(sign_in: SignIn, clock: FakeClock, owner
     sign_in("meera")
     with owner.connect() as connection:
         assert connection.execute(text("SELECT count(*) FROM sessions")).scalar_one() == 1
+
+
+@pytest.fixture
+def open_demo(app: FastAPI, settings: Settings) -> None:
+    app.state.settings = settings.model_copy(update={"demo_access": True})
+
+
+def test_demo_is_closed_unless_switched_on(visitor: TestClient) -> None:
+    assert Settings.model_fields["demo_access"].default is False
+    assert_error(visitor.post(DEMO, json={"role": "STAFF"}), ErrorCode.NOT_FOUND)
+    assert SESSION_COOKIE not in visitor.cookies
+
+
+@pytest.mark.usefixtures("open_demo")
+def test_demo_switches_role_and_ends_the_session_before(visitor: TestClient, owner: Engine) -> None:
+    for role in ("STAFF", "APPROVER"):
+        response = visitor.post(DEMO, json={"role": role})
+        body = ok(response)
+        assert body["user"]["role"] == role
+        for part in ("httponly", "secure", "samesite=lax"):
+            assert part in response.headers["Set-Cookie"].lower().split("; ")
+        assert ok(visitor.get(ME)) == body
+        with owner.connect() as connection:
+            assert connection.execute(text("SELECT count(*) FROM sessions")).scalar_one() == 1
+
+
+@pytest.mark.usefixtures("open_demo")
+def test_demo_needs_our_origin_and_a_real_role(visitor: TestClient) -> None:
+    assert_error(visitor.post(DEMO, json={"role": "OWNER"}), ErrorCode.VALIDATION_FAILED)
+    headers = {"Origin": "https://evil.test"}
+    assert_error(visitor.post(DEMO, json={"role": "STAFF"}, headers=headers), ErrorCode.CSRF_FAILED)

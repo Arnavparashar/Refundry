@@ -1,10 +1,8 @@
 import { useEffect } from "react";
-import { Link, Navigate } from "react-router";
+import { Link } from "react-router";
 import { Brand } from "@/components/Brand";
 import { buttonStyles } from "@/components/Button";
-import { Loading } from "@/components/Loading";
 import { SimulatedNotice } from "@/components/SimulatedNotice";
-import { useSession } from "@/features/auth/session";
 import { SampleCase } from "./SampleCase";
 
 const CODE = "https://github.com/Arnavparashar/Refundry";
@@ -32,7 +30,7 @@ const built = [
   "Payment timeline",
   "Refund, deadline and compensation",
   "Permanent case history",
-  "Staff and approver sign-in",
+  "Staff and approver roles",
 ];
 const planned = [
   "Approval by a second person",
@@ -41,20 +39,6 @@ const planned = [
 ];
 
 export function LandingPage() {
-  const session = useSession();
-  if (session.isPending) {
-    return (
-      <main className="px-4 sm:px-6">
-        <Loading>Loading…</Loading>
-      </main>
-    );
-  }
-  // If the check fails the page still shows: it needs nothing from the server.
-  if (session.data) return <Navigate to="/cases" replace />;
-  return <Landing />;
-}
-
-function Landing() {
   useEffect(() => {
     document.title = "Refundry: find the money, return the money";
   }, []);
@@ -67,8 +51,8 @@ function Landing() {
           <a href={CODE} className="text-soft underline-offset-3 hover:text-ink hover:underline">
             Code
           </a>
-          <Link to="/login" className={buttonStyles.quiet}>
-            Sign in
+          <Link to="/cases" className={buttonStyles.quiet}>
+            Open the desk
           </Link>
         </nav>
       </header>
@@ -88,8 +72,8 @@ function Landing() {
               bank staff to sort out the ones that don’t.
             </p>
             <div className="flex flex-wrap gap-3 pt-5">
-              <Link to="/login" className={buttonStyles.primary}>
-                Sign in to the desk
+              <Link to="/cases" className={buttonStyles.primary}>
+                Open the desk
               </Link>
               <a href="#sample" className={buttonStyles.quiet}>
                 Follow one payment
