@@ -1,11 +1,11 @@
 import type { ButtonHTMLAttributes } from "react";
 
 const base =
-  "inline-flex h-11 shrink-0 items-center justify-center rounded-sm border px-3.5 font-medium whitespace-nowrap transition-colors sm:h-8.5 disabled:cursor-default disabled:border-rule disabled:bg-band disabled:text-soft";
+  "inline-flex h-11 shrink-0 items-center justify-center rounded-sm border px-3.5 whitespace-nowrap transition-colors sm:h-9 disabled:cursor-default disabled:border-rule disabled:bg-raised disabled:text-soft";
 
 export const buttonStyles = {
-  primary: `${base} border-accent bg-accent text-white hover:border-accent-deep hover:bg-accent-deep`,
-  quiet: `${base} border-edge bg-white text-accent hover:border-accent hover:bg-accent-wash`,
+  primary: `${base} border-accent bg-accent font-semibold text-on-accent hover:border-accent-bright hover:bg-accent-bright`,
+  quiet: `${base} border-edge bg-raised font-medium text-ink hover:border-accent hover:text-accent`,
 };
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof typeof buttonStyles };

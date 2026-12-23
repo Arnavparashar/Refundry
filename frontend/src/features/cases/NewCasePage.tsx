@@ -90,13 +90,13 @@ function NewCaseFormView({ userId }: { userId: string }) {
     Object.keys(problemsFromServer(create.error.fields)).length > 0;
 
   return (
-    <div className="max-w-2xl py-3">
+    <div className="mx-auto max-w-2xl py-5">
       <PageHeading title="New case">New case</PageHeading>
       <form
         ref={formRef}
         noValidate
         onSubmit={submit}
-        className="mt-3 space-y-5 border-t border-ink pt-4"
+        className="mt-3 space-y-5 rounded-lg border border-rule bg-panel p-4 sm:p-6"
       >
         <Field label="Customer name" error={problems.customer_name}>
           {(control) => (

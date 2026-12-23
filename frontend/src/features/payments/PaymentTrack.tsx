@@ -64,7 +64,7 @@ function Stop({ state }: { state: LegState }) {
       {state === "done" ? (
         <>
           <circle cx="10" cy="10" r="9" fill="currentColor" />
-          <path d="m5.5 10.5 3 3 6-6.5" fill="none" stroke="white" strokeWidth="2" />
+          <path d="m5.5 10.5 3 3 6-6.5" fill="none" className="stroke-page" strokeWidth="2" />
         </>
       ) : (
         <>

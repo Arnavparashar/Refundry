@@ -8,7 +8,7 @@ export function CaseHistory({ caseId }: { caseId: string }) {
   const events = useCaseEvents(caseId);
   return (
     <section aria-labelledby="history">
-      <h2 id="history" className="border-b border-rule pb-1 font-semibold">
+      <h2 id="history" className="pb-2 font-semibold">
         History
       </h2>
       {events.isPending && <Loading>Loading history…</Loading>}
@@ -22,9 +22,13 @@ export function CaseHistory({ caseId }: { caseId: string }) {
         </div>
       )}
       {events.data?.items.length === 0 && <p className="py-2 text-soft">Nothing recorded yet.</p>}
-      <ol>
+      <ol className="ml-1.25 border-l border-rule">
         {events.data?.items.map((event) => (
-          <li key={event.id} className="border-b border-rule py-2">
+          <li key={event.id} className="relative pb-4 pl-5 last:pb-0">
+            <span
+              aria-hidden
+              className="absolute top-1.5 -left-1.25 size-2.5 rounded-full border-2 border-page bg-edge"
+            />
             <p>
               <span className="font-medium">{event.actor.display_name}</span> {describe(event)}
             </p>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
+import { Brand } from "@/components/Brand";
 import { Button } from "@/components/Button";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { Field } from "@/components/Field";
@@ -54,10 +55,16 @@ export function LoginPage() {
   return (
     <>
       <SimulatedNotice />
-      <main className="mx-auto w-full max-w-88 px-4 pt-[14vh] pb-10">
-        <h1 className="text-2xl font-semibold">Refundry</h1>
-        <p className="text-soft">Sign in to the UPI refund desk.</p>
-        <form noValidate onSubmit={submit} className="mt-6 space-y-4 border-t border-ink pt-5">
+      <main className="mx-auto w-full max-w-96 px-4 pt-[14vh] pb-10">
+        <h1>
+          <Brand className="text-2xl" />
+        </h1>
+        <p className="mt-1 text-soft">Sign in to the UPI refund desk.</p>
+        <form
+          noValidate
+          onSubmit={submit}
+          className="mt-6 space-y-4 rounded-lg border border-rule bg-panel p-5 sm:p-6"
+        >
           {login.error && <LoginProblem error={login.error} />}
           <Field label="Username" error={missing.username ? "Enter your username." : undefined}>
             {(control) => (

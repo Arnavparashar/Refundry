@@ -30,7 +30,7 @@ it("shows what is owed if the refund is made today", () => {
   expect(screen.getByText(/If refunded today, 30 Dec 2026/)).toBeVisible();
   expect(figure("Refund")).toHaveTextContent("₹2,400.00");
   expect(figure("Compensation")).toHaveTextContent("₹400.00");
-  expect(figure("Total")).toHaveTextContent("₹2,800.00");
+  expect(figure("Total owed")).toHaveTextContent("₹2,800.00");
   expect(figure("Reversal due by")).toHaveTextContent("26 Dec 2026");
   expect(figure("Days late")).toHaveTextContent("4");
 });

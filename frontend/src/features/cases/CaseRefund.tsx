@@ -2,17 +2,19 @@ import type { ReactNode } from "react";
 import { formatPaise } from "@/lib/money";
 import { formatDay } from "@/lib/time";
 import type { CaseDetail, RefundCalculation } from "@/lib/types";
+import { DeadlineLine } from "./DeadlineLine";
 
-/** What the linked payment is owed. The server works it out; nothing is calculated here. */
+/** What the linked payment is owed. The server works it out; no amount is calculated here. */
 export function CaseRefund({ item }: { item: CaseDetail }) {
   return (
-    <section aria-labelledby="refund">
-      <h2 id="refund" className="border-b border-rule pb-1.5 font-semibold">
+    <section
+      aria-labelledby="refund"
+      className="rounded-lg border border-rule bg-raised px-4 py-4 sm:px-5"
+    >
+      <h2 id="refund" className="sr-only">
         Refund
       </h2>
-      <div className="pt-3">
-        <Answer item={item} />
-      </div>
+      <Answer item={item} />
     </section>
   );
 }
@@ -40,28 +42,35 @@ function Answer({ item: { payment, refund } }: { item: CaseDetail }) {
   const isReversed = outcome === "REVERSED";
   const day = formatDay(calculation.calculated_for);
   return (
-    <>
-      <p className="max-w-[72ch]">
-        {isReversed ? `The payment was reversed on ${day}.` : `If refunded today, ${day}.`}{" "}
-        <span className="text-soft">
-          {ruleText(calculation, payment.payment_type === "PERSON")}
-        </span>
-      </p>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 pt-3 sm:grid-cols-3">
-        <Figure label="Refund">
-          {isReversed ? "Already returned" : formatPaise(calculation.refund_paise)}
-        </Figure>
-        <Figure label="Compensation">{formatPaise(calculation.compensation_paise)}</Figure>
-        {!isReversed && <Figure label="Total">{formatPaise(calculation.total_paise)}</Figure>}
-        <Figure label="Reversal due by">{formatDay(calculation.reversal_due_by)}</Figure>
-        <Figure label="Days late">{calculation.days_late}</Figure>
-      </dl>
-      {isReversed && calculation.compensation_paise > 0 && (
-        <p className="pt-3 text-soft">
-          The payment record does not say whether the compensation was paid.
+    <div className="grid gap-x-12 gap-y-5 lg:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="lg:min-w-64">
+        <dl>
+          <Figure label={isReversed ? "Refund" : "Total owed"} isLarge>
+            {isReversed ? "Already returned" : formatPaise(calculation.total_paise)}
+          </Figure>
+        </dl>
+        <p className="pt-1">
+          {isReversed ? `The payment was reversed on ${day}.` : `If refunded today, ${day}.`}
         </p>
-      )}
-    </>
+      </div>
+      <div className="min-w-0">
+        <DeadlineLine calculation={calculation} paidAt={payment.paid_at} isReversed={isReversed} />
+        <dl className="flex flex-wrap gap-x-10 gap-y-3 pt-3">
+          {!isReversed && <Figure label="Refund">{formatPaise(calculation.refund_paise)}</Figure>}
+          <Figure label="Compensation">{formatPaise(calculation.compensation_paise)}</Figure>
+          <Figure label="Reversal due by">{formatDay(calculation.reversal_due_by)}</Figure>
+          <Figure label="Days late" isLate={calculation.days_late > 0}>
+            {calculation.days_late}
+          </Figure>
+        </dl>
+        <p className="pt-3 text-sm text-soft">
+          {ruleText(calculation, payment.payment_type === "PERSON")}
+          {isReversed &&
+            calculation.compensation_paise > 0 &&
+            " The payment record does not say whether the compensation was paid."}
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -82,11 +91,24 @@ function Message({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Figure({ label, children }: { label: string; children: ReactNode }) {
+interface FigureProps {
+  label: string;
+  isLarge?: boolean;
+  isLate?: boolean;
+  children: ReactNode;
+}
+
+function Figure({ label, isLarge, isLate, children }: FigureProps) {
   return (
     <div>
       <dt className="text-sm text-soft">{label}</dt>
-      <dd className="font-medium">{children}</dd>
+      <dd
+        className={
+          isLarge ? "text-3xl font-semibold" : `font-medium ${isLate ? "text-accent" : ""}`
+        }
+      >
+        {children}
+      </dd>
     </div>
   );
 }

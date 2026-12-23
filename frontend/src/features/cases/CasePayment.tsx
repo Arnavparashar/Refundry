@@ -30,8 +30,11 @@ export function CasePayment({ item }: { item: CaseDetail }) {
   }
 
   return (
-    <section aria-labelledby="payment">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-rule pb-1.5">
+    <section
+      aria-labelledby="payment"
+      className="rounded-lg border border-rule bg-panel px-4 pt-3 pb-4 sm:px-5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-rule pb-3">
         <h2 id="payment" ref={headingRef} tabIndex={-1} className="font-semibold">
           Payment
         </h2>

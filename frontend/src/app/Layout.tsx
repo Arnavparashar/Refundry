@@ -1,4 +1,5 @@
 import { NavLink, Outlet, ScrollRestoration } from "react-router";
+import { Brand } from "@/components/Brand";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { SimulatedNotice } from "@/components/SimulatedNotice";
 import { useLogout, useUser } from "@/features/auth/session";
@@ -15,13 +16,13 @@ export function Layout() {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only z-10 bg-accent px-3 py-2 font-medium text-white focus:not-sr-only focus:absolute focus:top-1 focus:left-1"
+        className="sr-only z-10 bg-accent px-3 py-2 font-medium text-on-accent focus:not-sr-only focus:absolute focus:top-1 focus:left-1"
       >
         Skip to content
       </a>
       <SimulatedNotice />
-      <header className="flex flex-wrap items-center gap-x-6 border-b border-rule bg-white px-4 sm:px-6">
-        <span className="text-lg font-bold">Refundry</span>
+      <header className="flex flex-wrap items-center gap-x-6 border-b border-rule bg-panel px-4 sm:px-6">
+        <Brand className="text-lg" />
         <nav aria-label="Main" className="flex gap-5">
           <NavLink to="/cases" end className={navLink}>
             Cases
@@ -38,7 +39,7 @@ export function Layout() {
           </p>
           <button
             type="button"
-            className="link h-11 sm:h-8"
+            className="h-11 text-soft underline underline-offset-3 hover:text-ink sm:h-8"
             disabled={logout.isPending}
             onClick={() => {
               logout.mutate();

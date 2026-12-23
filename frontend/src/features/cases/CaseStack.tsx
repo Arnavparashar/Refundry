@@ -48,11 +48,11 @@ export function CaseStack({ cases, now, params, onSort }: Props) {
           ))}
         </select>
       </label>
-      <ul className="border-t border-ink">
+      <ul className="overflow-hidden rounded-lg border border-rule bg-panel">
         {cases.map((item) => (
           <li
             key={item.id}
-            className="relative grid grid-cols-[1fr_auto] gap-x-3 border-b border-rule py-2.5"
+            className="relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 border-b border-rule px-3.5 py-3 last:border-b-0"
           >
             <span className="min-w-0 truncate font-medium">{item.customer_name}</span>
             {item.payment ? (
@@ -66,7 +66,7 @@ export function CaseStack({ cases, now, params, onSort }: Props) {
               <Link
                 to={`/cases/${item.id}`}
                 state={{ list: search }}
-                className="link after:absolute after:inset-0"
+                className="text-soft underline underline-offset-3 after:absolute after:inset-0"
               >
                 {item.reference}
               </Link>

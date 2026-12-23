@@ -14,16 +14,16 @@ interface Props {
   onSort: (change: Pick<ListParams, "sort" | "order">) => void;
 }
 
-const cell = "border-b border-rule px-3 py-1.25 first:pl-2 last:pr-2";
+const cell = "border-b border-rule px-3 py-2 first:pl-4 last:pr-4";
 
 export function CaseTable({ cases, now, params, onSort }: Props) {
   const heading = { params, onSort };
   const { search } = useLocation();
   return (
-    <table className="-mx-2 w-[calc(100%+1rem)] border-collapse text-left">
+    <table className="w-full border-separate border-spacing-0 overflow-hidden rounded-lg border border-rule bg-panel text-left">
       <caption className="sr-only">Cases</caption>
       <thead>
-        <tr className="[&>th]:border-t [&>th]:border-b [&>th]:border-t-ink [&>th]:border-b-edge">
+        <tr className="[&>th]:border-b [&>th]:border-rule [&>th]:bg-raised">
           <SortHeading {...heading} sort="reference" label="Case" />
           <SortHeading {...heading} sort="customer_name" label="Customer" />
           <th scope="col" className="px-3 text-right font-medium text-soft">
@@ -37,20 +37,20 @@ export function CaseTable({ cases, now, params, onSort }: Props) {
           <th scope="col" className="px-3 font-medium text-soft">
             Opened
           </th>
-          <th scope="col" className="px-3 font-medium text-soft last:pr-2">
+          <th scope="col" className="px-3 font-medium text-soft last:pr-4">
             Assignee
           </th>
         </tr>
       </thead>
       <tbody>
         {cases.map((item) => (
-          <tr key={item.id} className="relative hover:bg-accent-wash">
+          <tr key={item.id} className="group relative last:[&>*]:border-b-0 hover:bg-raised">
             <th scope="row" className={`${cell} font-normal whitespace-nowrap`}>
               {/* The link covers the row, so a click anywhere opens the case. */}
               <Link
                 to={`/cases/${item.id}`}
                 state={{ list: search }}
-                className="link font-medium after:absolute after:inset-0"
+                className="font-medium underline-offset-3 group-hover:text-accent group-hover:underline after:absolute after:inset-0"
               >
                 {item.reference}
               </Link>
@@ -99,11 +99,11 @@ function SortHeading({ params, onSort, sort, label }: SortHeadingProps) {
     <th
       scope="col"
       aria-sort={isActive ? direction : undefined}
-      className="px-3 font-medium first:pl-2"
+      className="px-3 font-medium first:pl-4"
     >
       <button
         type="button"
-        className={`flex h-7.5 items-center gap-1.5 hover:text-accent ${isActive ? "text-ink" : "text-soft"}`}
+        className={`flex h-9 items-center gap-1.5 hover:text-accent ${isActive ? "text-ink" : "text-soft"}`}
         onClick={() => {
           const first = sort === "created_at" ? "desc" : "asc";
           const other = params.order === "asc" ? "desc" : "asc";

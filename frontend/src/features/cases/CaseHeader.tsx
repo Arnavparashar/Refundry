@@ -18,7 +18,7 @@ export function CaseHeader({ item }: { item: CaseDetail }) {
   const headerRef = useRef<HTMLElement>(null);
   const canStart = user.role === "STAFF" && item.status === "NEW";
   return (
-    <header ref={headerRef} className="border-b border-ink pt-3 pb-3">
+    <header ref={headerRef} className="pt-4 pb-4">
       <Link to={{ pathname: "/cases", search: from?.list ?? "" }} className="link text-sm">
         All cases
       </Link>
