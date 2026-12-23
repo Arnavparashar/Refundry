@@ -121,8 +121,14 @@ jobs:
         with:
           persist-credentials: false
       - run: cp .env.example .env
-      - run: docker compose up -d --build --wait
+      - name: Start the app
+        shell: bash
+        run: docker compose up -d --build --wait 2>&1 | tee up.log
       - name: The web server reaches the API and its database
         run: curl --fail --silent --show-error http://localhost:8080/health/ready
-      - if: failure()
-        run: docker compose logs
+      - name: Show why it failed
+        if: failure()
+        run: |
+          docker compose logs
+          echo "::error::$(tail -n 15 up.log | sed 's/%/%25/g' | sed -z 's/\n/%0A/g')"
+          echo "::error::$(docker compose ps -a --format '{{.Service}} {{.Status}}' | sed -z 's/\n/%0A/g')"
