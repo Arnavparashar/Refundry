@@ -11,6 +11,7 @@ from refundry.core.config import Settings
 from refundry.core.database import MAX_CONNECTIONS, make_engine
 from refundry.core.errors import ErrorCode, error_responses, install_error_handlers
 from refundry.core.logging import configure_logging
+from refundry.core.proxy import ProxyKeyMiddleware
 from refundry.core.request_id import RequestIdMiddleware
 from refundry.core.visitor_limit import VisitorLimitMiddleware
 from refundry.modules.auth import routes as auth
@@ -52,6 +53,7 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None) -> 
     # One connection each, so a request never waits for one. Added first, so it runs last.
     app.add_middleware(RequestLimitMiddleware, limit=MAX_CONNECTIONS)
     app.add_middleware(VisitorLimitMiddleware)
+    app.add_middleware(ProxyKeyMiddleware)
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)
 

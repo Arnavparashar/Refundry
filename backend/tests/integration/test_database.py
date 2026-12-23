@@ -1,3 +1,4 @@
+import secrets
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
@@ -6,16 +7,17 @@ import pytest
 from alembic import command
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import Connection, Engine, text
+from sqlalchemy import Connection, Engine, create_engine, text
 from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm import Session
 
-from refundry.core.config import DemoSettings, Settings
-from refundry.core.database import Base
+from refundry.core.config import DemoSettings, OwnerSettings, Settings
+from refundry.core.database import Base, make_engine
 from refundry.reset import reset
 from refundry.seed import seed
 from refundry.setup_database import alembic_config, set_up_database
 from tests.clock import FakeClock
+from tests.databases import admin
 from tests.integration.conftest import DEMO, TEST_DB
 from tests.integration.helpers import CASES, ok, open_case
 
@@ -65,6 +67,44 @@ def test_setup_on_an_empty_database_down_and_again(
         assert {row[0] for row in _schema(connection)} == set(Base.metadata.tables)
         command.downgrade(alembic_config(connection, settings.db_app_user), "base")
         assert _schema(connection) == set()
+
+
+def test_setup_and_reset_as_the_owner_a_managed_database_gives(
+    new_database: Callable[[str], Engine], settings: Settings
+) -> None:
+    """That owner may create roles but is no superuser, and must send plain passwords."""
+    name = f"{TEST_DB}_managed"
+    host_owner, app_role = f"{name}_owner", f"{name}_app"
+    new_database(name).dispose()
+    admin("DROP ROLE IF EXISTS {}", app_role)
+    admin("DROP ROLE IF EXISTS {}", host_owner)
+    password = SecretStr(secrets.token_hex())
+    admin(f"CREATE ROLE {{}} LOGIN CREATEROLE PASSWORD '{password.get_secret_value()}'", host_owner)
+    admin(f"ALTER DATABASE {name} OWNER TO {{}}", host_owner)
+    owner = create_engine(
+        OwnerSettings(
+            db_name=name, db_owner_user=host_owner, db_owner_password=password
+        ).database_url
+    )
+    managed = settings.model_copy(
+        update={"db_name": name, "db_app_user": app_role, "db_hash_app_password": False}
+    )
+    try:
+        for _ in range(2):  # The nightly job sets up and resets every time.
+            set_up_database(owner, managed)
+            with Session(owner) as db, db.begin():
+                reset(db, OPEN_DEMO, FakeClock().now())
+        app = make_engine(managed.database_url)
+        with app.connect() as connection:
+            assert connection.scalar(text("SELECT count(*) FROM cases")) == 25
+        _refused(app, "DELETE FROM case_events")
+        app.dispose()
+    finally:
+        owner.dispose()
+        admin("DROP DATABASE {} WITH (FORCE)", name)
+        admin("DROP ROLE IF EXISTS {}", app_role)
+        admin("DROP ROLE IF EXISTS {}", host_owner)
+        admin("CREATE DATABASE {}", name)  # The fixture drops it at the end.
 
 
 def _refused(engine: Engine, statement: str) -> None:

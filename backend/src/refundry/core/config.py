@@ -41,12 +41,16 @@ class Settings(_DatabaseSettings):
 
     db_app_user: str = "refundry_app"
     db_app_password: SecretStr = Field(min_length=1)
+    # Neon refuses a hashed password. Turn this off only over a verified TLS connection.
+    db_hash_app_password: bool = True
     allowed_origins: Annotated[frozenset[str], NoDecode, BeforeValidator(_split_origins)] = (
         frozenset({"http://localhost:5173"})
     )
     cookie_secure: bool = True
     # Lets anyone in without a password. Only for a public demo on simulated data.
     demo_access: bool = False
+    # Shared with the web server when the API can be reached without it. See core/proxy.py.
+    proxy_key: SecretStr | None = Field(default=None, min_length=20)
     visitor_requests_per_minute: int = 300
     visitor_changes_per_minute: int = 30
 

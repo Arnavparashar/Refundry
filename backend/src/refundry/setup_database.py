@@ -29,16 +29,17 @@ def _set_up_role(connection: Connection, settings: Settings) -> None:
     raw = connection.connection.driver_connection
     assert raw is not None  # noqa: S101 - only for the type checker
     role = settings.db_app_user
-    # Hashed on this side, so the server never sees or logs the password itself.
-    password = raw.pgconn.encrypt_password(
-        settings.db_app_password.get_secret_value().encode(), role.encode(), b"scram-sha-256"
-    ).decode()
+    password = settings.db_app_password.get_secret_value()
+    if settings.db_hash_app_password:
+        # Hashed on this side, so the server never sees or logs the password itself.
+        password = raw.pgconn.encrypt_password(
+            password.encode(), role.encode(), b"scram-sha-256"
+        ).decode()
     exists = raw.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [role]).fetchone()
     raw.execute(
-        sql.SQL(
-            "{action} ROLE {role} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION "
-            "NOBYPASSRLS PASSWORD {password}"
-        ).format(
+        # A new role has no special rights. Naming them again needs a superuser, which a managed
+        # database does not give.
+        sql.SQL("{action} ROLE {role} LOGIN PASSWORD {password}").format(
             action=sql.SQL("ALTER" if exists else "CREATE"),
             role=sql.Identifier(role),
             password=sql.Literal(password),
