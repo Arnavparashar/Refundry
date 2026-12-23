@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+/*
+ * Anek Devanagari covers Latin, Hindi and the rupee sign, so a mixed complaint reads as one text.
+ * Declared here and not through the package's own CSS because its deep descent makes text sit too
+ * high in buttons and rows. The overrides centre it.
+ */
+@font-face {
+  font-family: "Anek";
+  font-weight: 100 800;
+  font-display: swap;
+  ascent-override: 96%;
+  descent-override: 36%;
+  line-gap-override: 0%;
+  src: url("@fontsource-variable/anek-devanagari/files/anek-devanagari-devanagari-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF,
+    U+11B00-11B09;
+}
+
+@font-face {
+  font-family: "Anek";
+  font-weight: 100 800;
+  font-display: swap;
+  ascent-override: 96%;
+  descent-override: 36%;
+  line-gap-override: 0%;
+  src: url("@fontsource-variable/anek-devanagari/files/anek-devanagari-latin-ext-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Anek";
+  font-weight: 100 800;
+  font-display: swap;
+  ascent-override: 96%;
+  descent-override: 36%;
+  line-gap-override: 0%;
+  src: url("@fontsource-variable/anek-devanagari/files/anek-devanagari-latin-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Anek", "Nirmala UI", "Noto Sans Devanagari", sans-serif;
+
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-paper: #f5f8f8;
+  --color-band: #e6ecee;
+  --color-rule: #cdd7da;
+  --color-edge: #75848b;
+  --color-ink: #10171b;
+  --color-soft: #4a5860;
+
+  /* Stamp-pad violet. Only for actions, links and focus. */
+  --color-accent: #5a2a72;
+  --color-accent-deep: #431d57;
+  --color-accent-wash: #ece4f0;
+
+  --color-new: #1d5880;
+  --color-working: #7a4b00;
+  --color-done: #1f6143;
+  --color-open: #a0321c;
+  --color-open-wash: #f8e9e5;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 2rem;
+
+  --spacing: 0.25rem;
+  --radius-sm: 3px;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Headings take focus after navigation so screen readers announce them. */
+  :is(h1, h2, main)[tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  ::placeholder {
+    color: var(--color-soft);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--color-accent-deep);
+    text-decoration-thickness: 2px;
+  }
+}
+
+@utility control {
+  height: 2.125rem;
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  padding-inline: 0.625rem;
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-open);
+    box-shadow: inset 0 0 0 1px var(--color-open);
+  }
+
+  /* Phones zoom the page when a field's text is smaller than 16px. */
+  @media (width < 40rem) {
+    height: 2.75rem;
+    font-size: 1rem;
+  }
+}
+
+@layer components {
+  .loading {
+    animation: appear 0.2s 0.25s both;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}
