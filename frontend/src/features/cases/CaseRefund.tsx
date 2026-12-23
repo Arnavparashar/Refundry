@@ -4,8 +4,10 @@ import { formatDay } from "@/lib/time";
 import type { CaseDetail, RefundCalculation } from "@/lib/types";
 import { DeadlineLine } from "./DeadlineLine";
 
+type Item = Pick<CaseDetail, "payment" | "refund">;
+
 /** What the linked payment is owed. The server works it out; no amount is calculated here. */
-export function CaseRefund({ item }: { item: CaseDetail }) {
+export function CaseRefund({ item }: { item: Item }) {
   return (
     <section
       aria-labelledby="refund"
@@ -19,7 +21,7 @@ export function CaseRefund({ item }: { item: CaseDetail }) {
   );
 }
 
-function Answer({ item: { payment, refund } }: { item: CaseDetail }) {
+function Answer({ item: { payment, refund } }: { item: Item }) {
   if (!payment || !refund) {
     return <Message title="Nothing to work out yet">Link the payment first.</Message>;
   }

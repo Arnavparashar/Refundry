@@ -31,6 +31,7 @@ Out of scope for version one: fraud claims, wrong credits, chargebacks and scree
 
 | Screen | Shows |
 |---|---|
+| Landing | What the app is for, a sample payment to follow, and what is not built yet. Signed-in users go to the case list |
 | Login | Username, password, a clear failure message |
 | Case list | Reference, customer, amount, payment type, status, age, assignee. Search, status filter, sort, pagination, all kept in the URL |
 | Case detail | Complaint, linked payment, payment timeline, refund and compensation, audit history. Panels for approval and complaint reading say "Not built yet" |

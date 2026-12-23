@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { Brand } from "@/components/Brand";
 import { Button } from "@/components/Button";
 import { ErrorNotice } from "@/components/ErrorNotice";
@@ -57,7 +57,9 @@ export function LoginPage() {
       <SimulatedNotice />
       <main className="mx-auto w-full max-w-96 px-4 pt-[14vh] pb-10">
         <h1>
-          <Brand className="text-2xl" />
+          <Link to="/" className="inline-block">
+            <Brand className="text-2xl" />
+          </Link>
         </h1>
         <p className="mt-1 text-soft">Sign in to the UPI refund desk.</p>
         <form
