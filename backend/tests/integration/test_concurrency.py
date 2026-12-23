@@ -1,11 +1,13 @@
 """Two people changing the same thing at once, each on their own database connection."""
 
+import asyncio
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from typing import Any
 from uuid import UUID, uuid4
 
+import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -128,3 +130,16 @@ def test_parallel_requests_have_one_winner(staff: TestClient, sign_in: SignIn) -
         lambda: meera.post(f"{CASES}/{second}/payment", json=body),
     )
     assert sorted(response.status_code for response in links) == [200, 409]
+
+
+def test_a_burst_of_requests_all_succeed(app: FastAPI, staff: TestClient) -> None:
+    cookie = {"Cookie": f"refundry_session={staff.cookies['refundry_session']}"}
+
+    async def burst() -> list[int]:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="https://testserver", headers=cookie
+        ) as client:
+            replies = await asyncio.gather(*(client.get("/api/v1/cases") for _ in range(120)))
+        return [reply.status_code for reply in replies]
+
+    assert asyncio.run(burst()) == [200] * 120

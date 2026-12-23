@@ -48,15 +48,16 @@ def trimmed(column: str, shortest: int, longest: int) -> CheckConstraint:
     )
 
 
+MAX_CONNECTIONS = 40
+
+
 def make_engine(url: URL) -> Engine:
     return create_engine(
         url,
         hide_parameters=True,
         pool_pre_ping=True,
-        # Together as many connections as FastAPI has worker threads, so threads that wait for a
-        # connection cannot starve the requests that hold one.
         pool_size=10,
-        max_overflow=30,
+        max_overflow=MAX_CONNECTIONS - 10,
         pool_timeout=5,
         connect_args={
             "connect_timeout": 3,

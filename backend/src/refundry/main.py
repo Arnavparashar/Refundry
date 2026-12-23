@@ -6,8 +6,9 @@ from sqlalchemy.orm import sessionmaker
 
 from refundry.core import health
 from refundry.core.clock import Clock, SystemClock
+from refundry.core.concurrency import RequestLimitMiddleware
 from refundry.core.config import Settings
-from refundry.core.database import make_engine
+from refundry.core.database import MAX_CONNECTIONS, make_engine
 from refundry.core.errors import ErrorCode, error_responses, install_error_handlers
 from refundry.core.logging import configure_logging
 from refundry.core.request_id import RequestIdMiddleware
@@ -47,6 +48,8 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None) -> 
     # `payments` must not import `cases`, so the lookup it needs is connected here.
     app.state.linked_case_lookup = linked_case_lookup
 
+    # One connection each, so a request never waits for one. Added first, so it runs second.
+    app.add_middleware(RequestLimitMiddleware, limit=MAX_CONNECTIONS)
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)
 
