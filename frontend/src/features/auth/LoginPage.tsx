@@ -6,7 +6,6 @@ import { Field } from "@/components/Field";
 import { FaultIcon } from "@/components/icons";
 import { SimulatedNotice } from "@/components/SimulatedNotice";
 import { hasCode, type ApiError } from "@/lib/errors";
-import { isMockMode } from "@/lib/mock-mode";
 import { safePath } from "@/lib/safe-path";
 import { useClearSessionOnArrival, useLogin, useSession } from "./session";
 
@@ -97,15 +96,6 @@ export function LoginPage() {
             {login.isPending ? "Signing in…" : "Sign in"}
           </Button>
         </form>
-        {isMockMode && (
-          <div className="mt-6 border-t border-rule pt-3 text-sm text-soft">
-            <p>Mock sign-ins, password “demo” for both:</p>
-            <p>
-              <b className="font-semibold text-ink">asha</b> is staff.{" "}
-              <b className="font-semibold text-ink">vikram</b> is an approver, read-only.
-            </p>
-          </div>
-        )}
       </main>
     </>
   );

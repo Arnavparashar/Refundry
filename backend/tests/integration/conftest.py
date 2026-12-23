@@ -11,7 +11,6 @@ from collections.abc import Callable, Iterator
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from psycopg import sql
 from pydantic import SecretStr
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
@@ -22,6 +21,7 @@ from refundry.main import create_app
 from refundry.seed import seed
 from refundry.setup_database import set_up_database
 from tests.clock import FakeClock
+from tests.databases import admin
 
 TEST_DB = os.environ.get("TEST_DB_NAME", "refundry_test")
 TEST_ROLE = f"{TEST_DB}_app"
@@ -34,17 +34,6 @@ DEMO = DemoSettings(
 type SignIn = Callable[[str], TestClient]
 
 
-def _admin(statement: str, name: str) -> None:
-    engine = create_engine(
-        OwnerSettings(db_name="postgres").database_url, isolation_level="AUTOCOMMIT"
-    )
-    with engine.connect() as connection:
-        raw = connection.connection.driver_connection
-        assert raw is not None
-        raw.execute(sql.SQL(statement).format(sql.Identifier(name)))
-    engine.dispose()
-
-
 @pytest.fixture(scope="session")
 def new_database() -> Iterator[Callable[[str], Engine]]:
     """Makes an empty database, and drops it at the end."""
@@ -53,16 +42,16 @@ def new_database() -> Iterator[Callable[[str], Engine]]:
     def make(name: str) -> Engine:
         assert name.startswith(TEST_DB)
         assert "test" in name
-        _admin("DROP DATABASE IF EXISTS {} WITH (FORCE)", name)
-        _admin("CREATE DATABASE {}", name)
+        admin("DROP DATABASE IF EXISTS {} WITH (FORCE)", name)
+        admin("CREATE DATABASE {}", name)
         engines[name] = create_engine(OwnerSettings(db_name=name).database_url)
         return engines[name]
 
     yield make
     for name, engine in engines.items():
         engine.dispose()
-        _admin("DROP DATABASE {} WITH (FORCE)", name)
-    _admin("DROP ROLE IF EXISTS {}", TEST_ROLE)
+        admin("DROP DATABASE {} WITH (FORCE)", name)
+    admin("DROP ROLE IF EXISTS {}", TEST_ROLE)
 
 
 @pytest.fixture(scope="session")

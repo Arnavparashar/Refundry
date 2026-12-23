@@ -8,7 +8,6 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:mock": "vite --mode mock",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
@@ -16,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "gen:api": "openapi-typescript ../backend/openapi.json -o src/lib/api-types.ts"
+    "gen:api": "openapi-typescript ../backend/openapi.json -o src/lib/api-types.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/anek-devanagari": "^5.3.1",
@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

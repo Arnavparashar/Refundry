@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { http } from "msw/http";
 import { beforeEach, expect, it } from "vitest";
 import { checkNewCase } from "@/features/cases/new-case-form";
@@ -46,7 +46,11 @@ it("puts each problem on its field and moves to the first", async () => {
 
 it("opens the case and links a matching payment", async () => {
   const { address } = await fill("6000 0000 0203");
-  expect(await screen.findByRole("heading", { name: "RF-000128 Lata Bhosale" })).toHaveFocus();
+  const heading = await screen.findByRole("heading", { name: "RF-000128 Lata Bhosale" });
+  // Focus moves just after the heading appears.
+  await waitFor(() => {
+    expect(heading).toHaveFocus();
+  });
   expect(address()).toMatch(/^\/cases\/[0-9a-f-]{36}$/);
   expect(screen.getByRole("heading", { name: "Debited" })).toBeVisible();
 });
