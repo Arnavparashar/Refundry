@@ -17,6 +17,8 @@ A refund desk for UPI payments that left the customer's account and never reache
 
 <img src="docs/images/landing.png" alt="The landing page follows one failed ₹2,400 payment to a shop and shows ₹2,800 owed after four late days">
 
+<br><br>
+
 </div>
 
 Most failed payments reverse on their own. Refundry is for the ones that do not. Bank staff open a
@@ -42,16 +44,17 @@ step goes into a history that cannot be edited.
 
 ## What works
 
-| Part | State |
-|:---|:---|
-| Cases: list, search, detail, new case | ✅ Working |
-| Payment search and event timeline | ✅ Working |
-| Refund, deadline and compensation rules | ✅ Working |
-| Append-only case history | ✅ Working |
-| Staff and approver roles, open to visitors without a password | ✅ Working |
-| Approval by a second person | Not built yet |
-| Double-entry ledger, paying each refund exactly once | Not built yet |
-| Reading Hindi, English and Hinglish complaints with AI | Not built yet |
+<table>
+  <tr><th align="left" width="580">Part</th><th align="left" width="260">State</th></tr>
+  <tr><td>Cases: list, search, detail, new case</td><td>✅ Working</td></tr>
+  <tr><td>Payment search and event timeline</td><td>✅ Working</td></tr>
+  <tr><td>Refund, deadline and compensation rules</td><td>✅ Working</td></tr>
+  <tr><td>Append-only case history</td><td>✅ Working</td></tr>
+  <tr><td>Staff and approver roles, open to visitors without a password</td><td>✅ Working</td></tr>
+  <tr><td>Approval by a second person</td><td>Not built yet</td></tr>
+  <tr><td>Double-entry ledger, paying each refund exactly once</td><td>Not built yet</td></tr>
+  <tr><td>Reading Hindi, English and Hinglish complaints with AI</td><td>Not built yet</td></tr>
+</table>
 
 The unbuilt parts have typed interfaces in the backend and are labelled "Not built yet" in the app.
 
@@ -73,24 +76,26 @@ flowchart LR
 
 One backend, split into modules that own their tables and call each other through services.
 
-| Layer | Built with |
-|:---|:---|
-| Frontend | React, TypeScript, Vite, TanStack Query, React Router, Tailwind CSS |
-| Backend | Python, FastAPI, Pydantic, SQLAlchemy, Alembic |
-| Database | PostgreSQL |
-| Checks | pytest, Vitest, Ruff, mypy, ESLint, Prettier, GitHub Actions |
+<table>
+  <tr><th align="left" width="260">Layer</th><th align="left" width="580">Built with</th></tr>
+  <tr><td>Frontend</td><td>React, TypeScript, Vite, TanStack Query, React Router, Tailwind CSS</td></tr>
+  <tr><td>Backend</td><td>Python, FastAPI, Pydantic, SQLAlchemy, Alembic</td></tr>
+  <tr><td>Database</td><td>PostgreSQL</td></tr>
+  <tr><td>Checks</td><td>pytest, Vitest, Ruff, mypy, ESLint, Prettier, GitHub Actions</td></tr>
+</table>
 
 ### Design choices
 
-| Choice | How it is kept |
-|:---|:---|
-| **History cannot be rewritten** | The API's database role has no right to update or delete case history. Each history row commits with the change it records. |
-| **One payment, one case** | A unique constraint stops two cases claiming the same payment, even at the same moment. |
-| **Fixed rules decide what is owed** | A small pure function, tested against worked examples. If a record contradicts itself, the app shows no amount and asks staff to check it. |
-| **Money is integer paise** | No floating-point amounts in the API, database or screens. |
-| **Permissions are checked on the server** | Tests call every protected endpoint as staff, as an approver and with no session. |
-| **The API schema is the contract** | Frontend types are generated from it, and CI fails if they differ. |
-| **Dates follow India** | Times are stored in UTC and dates worked out in `Asia/Kolkata`, so a payment at 00:30 belongs to that day. |
+<table>
+  <tr><th align="left" width="260">Choice</th><th align="left" width="580">How it is kept</th></tr>
+  <tr><td><b>History cannot be rewritten</b></td><td>The API's database role has no right to update or delete case history. Each history row commits with the change it records.</td></tr>
+  <tr><td><b>One payment, one case</b></td><td>A unique constraint stops two cases claiming the same payment, even at the same moment.</td></tr>
+  <tr><td><b>Fixed rules decide what is owed</b></td><td>A small pure function, tested against worked examples. If a record contradicts itself, the app shows no amount and asks staff to check it.</td></tr>
+  <tr><td><b>Money is integer paise</b></td><td>No floating-point amounts in the API, database or screens.</td></tr>
+  <tr><td><b>Permissions are checked on the server</b></td><td>Tests call every protected endpoint as staff, as an approver and with no session.</td></tr>
+  <tr><td><b>The API schema is the contract</b></td><td>Frontend types are generated from it, and CI fails if they differ.</td></tr>
+  <tr><td><b>Dates follow India</b></td><td>Times are stored in UTC and dates worked out in <code>Asia/Kolkata</code>, so a payment at 00:30 belongs to that day.</td></tr>
+</table>
 
 The reasoning and trade-offs are in the [decision records](docs/decisions).
 
@@ -171,15 +176,16 @@ the Docker version.
 
 ## Find your way around
 
-| Where | What |
-|:---|:---|
-| [`backend/`](backend) | API, database migrations, simulated data and tests |
-| [`frontend/`](frontend) | Screens and tests |
-| [`evals/`](evals) | Plan for measuring complaint reading |
-| [Product](docs/PRODUCT.md) | Who it is for and what each screen does |
-| [Architecture](docs/ARCHITECTURE.md) | Modules, data, API, sessions and logs |
-| [Refund rules](docs/RULES.md) | The RBI turnaround rules the app applies, with worked examples |
-| [Roadmap](docs/ROADMAP.md) | What comes next, in order |
+<table>
+  <tr><th align="left" width="260">Where</th><th align="left" width="580">What</th></tr>
+  <tr><td><a href="backend"><code>backend/</code></a></td><td>API, database migrations, simulated data and tests</td></tr>
+  <tr><td><a href="frontend"><code>frontend/</code></a></td><td>Screens and tests</td></tr>
+  <tr><td><a href="evals"><code>evals/</code></a></td><td>Plan for measuring complaint reading</td></tr>
+  <tr><td><a href="docs/PRODUCT.md">Product</a></td><td>Who it is for and what each screen does</td></tr>
+  <tr><td><a href="docs/ARCHITECTURE.md">Architecture</a></td><td>Modules, data, API, sessions and logs</td></tr>
+  <tr><td><a href="docs/RULES.md">Refund rules</a></td><td>The RBI turnaround rules the app applies, with worked examples</td></tr>
+  <tr><td><a href="docs/ROADMAP.md">Roadmap</a></td><td>What comes next, in order</td></tr>
+</table>
 
 ## Known limits
 
