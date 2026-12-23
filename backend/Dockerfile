@@ -20,6 +20,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=5s --timeout=3s --retries=12 CMD ["python", "-c", \
   "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)"]
 # Trusts X-Forwarded-For, so this port must be reachable only through the web server.
-# One worker: login attempts are counted in memory.
+# One worker: login attempts and requests are counted in memory.
 CMD ["python", "-m", "uvicorn", "refundry.main:app", "--host", "0.0.0.0", "--port", "8000", \
   "--proxy-headers", "--forwarded-allow-ips", "*", "--no-server-header"]

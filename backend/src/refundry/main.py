@@ -12,6 +12,7 @@ from refundry.core.database import MAX_CONNECTIONS, make_engine
 from refundry.core.errors import ErrorCode, error_responses, install_error_handlers
 from refundry.core.logging import configure_logging
 from refundry.core.request_id import RequestIdMiddleware
+from refundry.core.visitor_limit import VisitorLimitMiddleware
 from refundry.modules.auth import routes as auth
 from refundry.modules.auth.limiter import LoginLimiter
 from refundry.modules.cases import routes as cases
@@ -48,12 +49,16 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None) -> 
     # `payments` must not import `cases`, so the lookup it needs is connected here.
     app.state.linked_case_lookup = linked_case_lookup
 
-    # One connection each, so a request never waits for one. Added first, so it runs second.
+    # One connection each, so a request never waits for one. Added first, so it runs last.
     app.add_middleware(RequestLimitMiddleware, limit=MAX_CONNECTIONS)
+    app.add_middleware(VisitorLimitMiddleware)
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)
 
-    v1 = APIRouter(prefix="/api/v1", responses=error_responses(ErrorCode.INTERNAL_ERROR))
+    v1 = APIRouter(
+        prefix="/api/v1",
+        responses=error_responses(ErrorCode.TOO_MANY_REQUESTS, ErrorCode.INTERNAL_ERROR),
+    )
     v1.include_router(auth.router)
     v1.include_router(cases.router)
     v1.include_router(payments.router)

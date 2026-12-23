@@ -9,5 +9,5 @@ turn them away.
 **What stays.** Sessions, CSRF checks and role checks work as before: an approver still cannot change
 a case. The setting is off by default, and the API keeps its password sign-in.
 
-**Cost.** Visitors share one set of data and can read what others type. Before the app goes online it
-needs a regular reset to the simulated data and a limit on requests per visitor.
+**Cost.** Visitors share one set of data and can read what others type until the nightly reset. Each
+address is limited in how much it can send, but a determined group could still fill a day with junk.

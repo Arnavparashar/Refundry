@@ -3,6 +3,7 @@ from collections.abc import Callable
 import psycopg.errors
 import pytest
 from alembic import command
+from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.exc import IntegrityError, ProgrammingError
@@ -10,9 +11,11 @@ from sqlalchemy.orm import Session
 
 from refundry.core.config import DemoSettings, Settings
 from refundry.core.database import Base
+from refundry.reset import reset
 from refundry.seed import seed
 from refundry.setup_database import alembic_config, set_up_database
 from tests.integration.conftest import DEMO, TEST_DB
+from tests.integration.helpers import CASES, ok, open_case
 
 
 def _schema(connection: Connection) -> set[tuple[str, str, str]]:
@@ -193,3 +196,42 @@ def test_seed_refuses_an_unset_password(owner: Engine, password: str) -> None:
     )
     with Session(owner) as db, pytest.raises(SystemExit, match="DEMO_STAFF_PASSWORD"):
         seed(db, demo)
+
+
+OPEN_DEMO = DEMO.model_copy(update={"demo_access": True})
+
+
+def test_reset_restores_the_simulated_data_and_keeps_sessions(
+    owner: Engine, staff: TestClient
+) -> None:
+    before = _all_rows(owner)
+    for _ in range(2):
+        case = open_case(staff)
+        ok(staff.post(f"{CASES}/{case['id']}/start"))
+        with Session(owner) as db, db.begin():
+            reset(db, OPEN_DEMO)
+        after = _all_rows(owner)
+        assert after.keys() == before.keys()
+        for table in after:
+            # History rows get a new random ID each time.
+            skipped = 1 if table == "case_events" else 0
+            rows = [
+                sorted((row[skipped:] for row in all_[table]), key=str) for all_ in (after, before)
+            ]
+            assert rows[0] == rows[1], table
+    assert ok(staff.get(CASES))["total"] == 25
+
+
+def test_reset_refuses_a_database_that_is_not_a_demo(owner: Engine) -> None:
+    before = _all_rows(owner)
+    with pytest.raises(SystemExit, match="DEMO_ACCESS"), Session(owner) as db, db.begin():
+        reset(db, DEMO.model_copy(update={"demo_access": False}))
+    assert _all_rows(owner) == before
+
+
+def test_a_failed_reset_changes_nothing(owner: Engine) -> None:
+    before = _all_rows(owner)
+    unset = OPEN_DEMO.model_copy(update={"demo_staff_password": SecretStr("")})
+    with pytest.raises(SystemExit), Session(owner) as db, db.begin():
+        reset(db, unset)
+    assert _all_rows(owner) == before

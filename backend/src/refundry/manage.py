@@ -7,8 +7,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from refundry.core.config import DemoSettings, OwnerSettings, Settings
+from refundry.core.logging import configure_logging
 from refundry.core.openapi import render_schema
 from refundry.main import create_app
+from refundry.reset import reset, reset_every_night
 from refundry.seed import seed
 from refundry.setup_database import set_up_database
 
@@ -34,6 +36,17 @@ def run_seed() -> None:
     print("Simulated data is loaded.")
 
 
+def run_reset(every_night: bool) -> None:
+    owner = create_engine(OwnerSettings().database_url, hide_parameters=True)
+    demo = DemoSettings()
+    if every_night:
+        configure_logging()
+        reset_every_night(owner, demo)
+    with Session(owner) as db, db.begin():
+        reset(db, demo)
+    print("The demo is back to the simulated data.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="refundry.manage")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -42,7 +55,13 @@ def main() -> None:
     )
     commands.add_parser("setup", help="create the app role and migrate").set_defaults(run=run_setup)
     commands.add_parser("seed", help="load simulated data").set_defaults(run=run_seed)
-    parser.parse_args().run()
+    resetting = commands.add_parser("reset", help="delete every case and load the simulated data")
+    resetting.add_argument("--every-night", action="store_true", help="keep running, at 03:00 IST")
+    arguments = parser.parse_args()
+    if arguments.command == "reset":
+        run_reset(arguments.every_night)
+    else:
+        arguments.run()
 
 
 if __name__ == "__main__":

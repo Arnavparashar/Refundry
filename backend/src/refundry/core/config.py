@@ -47,6 +47,8 @@ class Settings(_DatabaseSettings):
     cookie_secure: bool = True
     # Lets anyone in without a password. Only for a public demo on simulated data.
     demo_access: bool = False
+    visitor_requests_per_minute: int = 300
+    visitor_changes_per_minute: int = 30
 
     @property
     def database_url(self) -> URL:
@@ -65,9 +67,10 @@ class OwnerSettings(_DatabaseSettings):
 
 
 class DemoSettings(BaseSettings):
-    """For `refundry.manage seed` only."""
+    """For `refundry.manage seed` and `reset` only."""
 
     model_config = _DatabaseSettings.model_config
 
+    demo_access: bool = False
     demo_staff_password: SecretStr = SecretStr("")
     demo_approver_password: SecretStr = SecretStr("")
