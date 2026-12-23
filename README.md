@@ -111,9 +111,6 @@ Open <http://localhost:5173> and sign in with the passwords you set in `.env`:
 | `asha`, `meera` | Staff | `DEMO_STAFF_PASSWORD` |
 | `vikram` | Approver | `DEMO_APPROVER_PASSWORD` |
 
-To look at the screens alone, run `npm run dev:mock` in `frontend`. It needs no database or API, and
-the sign-in details are on the login page.
-
 ## Run the checks
 
 ```powershell
@@ -129,9 +126,12 @@ npm run format:check
 npm run typecheck
 npm test
 npm run build
+npx playwright install chromium   # once
+npm run test:e2e
 ```
 
-The integration tests run on PostgreSQL in a separate test database.
+The integration and end-to-end tests run on PostgreSQL, each in its own temporary database. The
+end-to-end tests drive the built app in a browser against the real API.
 [CI](.github/workflows/ci.yml) runs the same checks on every push.
 
 ## Project layout
