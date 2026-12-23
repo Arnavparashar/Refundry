@@ -35,16 +35,13 @@ step goes into a history that cannot be edited.
 
 ## A look inside
 
-<table>
-  <tr>
-    <th width="50%">Every case in one list</th>
-    <th width="50%">What happened, and what is owed</th>
-  </tr>
-  <tr>
-    <td><a href="docs/images/case-list.png"><img src="docs/images/case-list.png" alt="The case list with customer, amount, status, age and assignee"></a></td>
-    <td><a href="docs/images/case-detail.png"><img src="docs/images/case-detail.png" alt="A case: the payment was debited, the credit failed, and the refund is ten days late with ₹1,000 compensation"></a></td>
-  </tr>
-</table>
+**One case: what happened to the money, and what is owed**
+
+<img src="docs/images/case-detail.png" alt="A case: the payment was debited, the credit failed, and the refund is ten days late with ₹1,000 compensation">
+
+**Every case in one list**
+
+<img src="docs/images/case-list.png" alt="The case list with customer, amount, status, age and assignee">
 
 ## What works
 
