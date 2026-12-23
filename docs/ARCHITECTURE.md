@@ -8,8 +8,9 @@ flowchart LR
     API --> auth & cases & payments & audit
     cases --> payments
     cases --> audit
+    cases --> rules
     auth & cases & payments & audit --> DB[(PostgreSQL)]
-    rules -.-> payments
+    rules --> payments
     refunds -.-> rules
     refunds -.-> ledger
     intake_ai -.-> cases
@@ -28,7 +29,8 @@ foreign key across modules is allowed; a query across them is not.
 | `payments` | `payments`, `payment_events` | Lookup and timeline. Read-only through the API |
 | `cases` | `cases` | Create, list, start, link a payment |
 | `audit` | `case_events` | Append and read a case's history |
-| `rules`, `refunds`, `ledger`, `intake_ai` | nothing yet | Interface only |
+| `rules` | nothing | Works out the refund, deadline and compensation from a payment |
+| `refunds`, `ledger`, `intake_ai` | nothing yet | Interface only |
 
 A payment response shows which case holds it, but `cases` owns that fact. `payments` declares the
 lookup it needs as a small protocol, `cases` implements it, and `main.py` connects them. Imports only

@@ -1,6 +1,6 @@
 # Refund rules
 
-**Not implemented yet.** This records the rules to build next.
+The `rules` module applies these to the linked payment, and the case page shows the result.
 
 Source: RBI circular DPSS.CO.PD No.629/02.01.014/2019-20, 20 September 2019, in force from
 15 October 2019: https://rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0
@@ -21,7 +21,7 @@ was not confirmed.
 
 ## Worked examples
 
-All paid on Monday 21 December 2026. These become tests.
+All paid on Monday 21 December 2026. Each one is a test.
 
 | Type | Reversed on | Days late | Compensation |
 |---|---|---:|---:|
@@ -35,6 +35,15 @@ All paid on Monday 21 December 2026. These become tests.
 
 A payment at 00:30 IST on 21 December is stored as 19:00 UTC on 20 December. T is 21 December, the
 India date.
+
+## When there is no amount
+
+- **The payment did not fail:** the payer was never debited, or the receiver was credited.
+- **The record contradicts itself:** it was reversed before it was paid, reversed for a different
+  amount, or both credited and reversed. Staff check it by hand.
+
+A payment that has not reversed is worked out as if it were refunded today, so the amount can grow
+each day until it is paid. Records do not say whether compensation was paid, so the app says so.
 
 ## Simplification
 
