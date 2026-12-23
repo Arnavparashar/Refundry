@@ -144,6 +144,8 @@ Every error has one shape:
   are in memory, like the login limit.
 - `python -m refundry.manage reset` deletes every case and payment and loads the simulated data, in
   one transaction. `--every-night` keeps running and does it at 03:00 India time.
+- It also moves every simulated date forward by whole weeks, so the newest case is less than a week
+  old and complaints that name a weekday stay true.
 - It needs the owner's password, which the API never has, and refuses to run unless `DEMO_ACCESS` is
   on. In Docker it is the `reset` service, started only with `--profile demo`.
 

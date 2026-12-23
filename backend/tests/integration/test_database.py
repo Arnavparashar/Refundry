@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 
 import psycopg.errors
 import pytest
@@ -14,6 +15,7 @@ from refundry.core.database import Base
 from refundry.reset import reset
 from refundry.seed import seed
 from refundry.setup_database import alembic_config, set_up_database
+from tests.clock import FakeClock
 from tests.integration.conftest import DEMO, TEST_DB
 from tests.integration.helpers import CASES, ok, open_case
 
@@ -209,7 +211,7 @@ def test_reset_restores_the_simulated_data_and_keeps_sessions(
         case = open_case(staff)
         ok(staff.post(f"{CASES}/{case['id']}/start"))
         with Session(owner) as db, db.begin():
-            reset(db, OPEN_DEMO)
+            reset(db, OPEN_DEMO, FakeClock().now())
         after = _all_rows(owner)
         assert after.keys() == before.keys()
         for table in after:
@@ -225,7 +227,7 @@ def test_reset_restores_the_simulated_data_and_keeps_sessions(
 def test_reset_refuses_a_database_that_is_not_a_demo(owner: Engine) -> None:
     before = _all_rows(owner)
     with pytest.raises(SystemExit, match="DEMO_ACCESS"), Session(owner) as db, db.begin():
-        reset(db, DEMO.model_copy(update={"demo_access": False}))
+        reset(db, DEMO.model_copy(update={"demo_access": False}), FakeClock().now())
     assert _all_rows(owner) == before
 
 
@@ -233,5 +235,28 @@ def test_a_failed_reset_changes_nothing(owner: Engine) -> None:
     before = _all_rows(owner)
     unset = OPEN_DEMO.model_copy(update={"demo_staff_password": SecretStr("")})
     with pytest.raises(SystemExit), Session(owner) as db, db.begin():
-        reset(db, unset)
+        reset(db, unset, FakeClock().now())
     assert _all_rows(owner) == before
+
+
+def test_a_later_reset_moves_every_time_by_the_same_whole_weeks(owner: Engine) -> None:
+    times = text("""
+        SELECT 'case ' || reference, created_at FROM cases
+        UNION ALL SELECT 'changed ' || reference, updated_at FROM cases
+        UNION ALL SELECT 'paid ' || reference, paid_at FROM payments
+        UNION ALL SELECT 'event ' || id, occurred_at FROM payment_events
+        UNION ALL SELECT 'history ' || case_id || kind, occurred_at FROM case_events
+    """)
+
+    def all_times() -> dict[str, datetime]:
+        with owner.connect() as connection:
+            return {row[0]: row[1] for row in connection.execute(times)}
+
+    before = all_times()
+    now = datetime(2027, 6, 1, 21, 30, tzinfo=UTC)
+    with Session(owner) as db, db.begin():
+        reset(db, OPEN_DEMO, now)
+    after = all_times()
+    assert {after[name] - before[name] for name in before} == {timedelta(weeks=23)}
+    newest = max(after.values())
+    assert now - timedelta(weeks=1) < newest <= now
