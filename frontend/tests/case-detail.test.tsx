@@ -38,6 +38,7 @@ describe("for staff", () => {
     await user.click(await screen.findByRole("button", { name: "Start investigating" }));
     expect(await screen.findByText("Investigating")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Start investigating" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
     expect(await within(history()).findByText(/started investigating/)).toBeVisible();
     expect(findCase("Ramesh Kulkarni").assignee?.display_name).toBe("Asha Nair");
   });

@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link, useLocation } from "react-router";
 import { Button } from "@/components/Button";
 import { ErrorNotice } from "@/components/ErrorNotice";
@@ -14,9 +15,10 @@ export function CaseHeader({ item }: { item: CaseDetail }) {
   const start = useStartCase(item.id);
   const now = useNow();
   const from = useLocation().state as { list?: string } | null;
+  const headerRef = useRef<HTMLElement>(null);
   const canStart = user.role === "STAFF" && item.status === "NEW";
   return (
-    <header className="border-b border-ink pt-3 pb-3">
+    <header ref={headerRef} className="border-b border-ink pt-3 pb-3">
       <Link to={{ pathname: "/cases", search: from?.list ?? "" }} className="link text-sm">
         All cases
       </Link>
@@ -58,7 +60,10 @@ export function CaseHeader({ item }: { item: CaseDetail }) {
             className="max-sm:w-full"
             disabled={start.isPending}
             onClick={() => {
-              start.mutate();
+              start.mutate(undefined, {
+                // The button goes away, so keyboard focus needs somewhere to go.
+                onSuccess: () => headerRef.current?.querySelector("h1")?.focus(),
+              });
             }}
           >
             {start.isPending ? "Starting…" : "Start investigating"}
