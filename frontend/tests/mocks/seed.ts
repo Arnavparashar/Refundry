@@ -3,7 +3,7 @@ import type { CaseDetail, CaseEvent, PaymentDetail, PaymentEvent, SessionUser } 
 /** Every person, shop, payment and complaint here is invented. */
 
 export type StoredPayment = Omit<PaymentDetail, "linked_case">;
-export type StoredCase = Omit<CaseDetail, "payment"> & { paymentId: string | null };
+export type StoredCase = Omit<CaseDetail, "payment" | "refund"> & { paymentId: string | null };
 
 export interface Data {
   cases: StoredCase[];

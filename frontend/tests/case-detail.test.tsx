@@ -23,7 +23,7 @@ describe("for staff", () => {
       .getAllByRole("heading")
       .map((heading) => heading.textContent);
     expect(stops).toEqual(["Debited", "No credit recorded", "No reversal recorded"]);
-    expect(screen.getAllByText("Not built yet")).toHaveLength(3);
+    expect(screen.getAllByText("Not built yet")).toHaveLength(2);
   });
 
   it("shows a failed credit and a later reversal", async () => {

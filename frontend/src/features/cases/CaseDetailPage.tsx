@@ -8,6 +8,7 @@ import type { CaseDetail } from "@/lib/types";
 import { CaseHeader } from "./CaseHeader";
 import { CaseHistory } from "./CaseHistory";
 import { CasePayment } from "./CasePayment";
+import { CaseRefund } from "./CaseRefund";
 import { NotBuiltYet } from "./NotBuiltYet";
 import { useCase } from "./queries";
 
@@ -76,6 +77,7 @@ function CaseView({ item }: { item: CaseDetail }) {
             </p>
           </section>
           <CasePayment item={item} />
+          <CaseRefund item={item} />
         </div>
         <div className="min-w-0 space-y-7">
           <CaseHistory caseId={item.id} />
