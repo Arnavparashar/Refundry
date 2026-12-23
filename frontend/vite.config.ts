@@ -14,8 +14,20 @@ export default defineConfig({
     proxy: { "/api": api, "/health": api },
   },
   test: {
-    environment: "jsdom",
-    include: ["tests/**/*.test.{ts,tsx}"],
-    setupFiles: ["./tests/setup.ts"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "app",
+          environment: "jsdom",
+          include: ["tests/**/*.test.{ts,tsx}"],
+          setupFiles: ["./tests/setup.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: { name: "worker", environment: "node", include: ["worker/**/*.test.ts"] },
+      },
+    ],
   },
 });

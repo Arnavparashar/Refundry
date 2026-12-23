@@ -1,0 +1,41 @@
+# The API on Render's free plan. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: refundry-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    branch: main
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+    # Not /health/ready: that asks the database, which would then never sleep.
+    healthCheckPath: /health/live
+    envVars:
+      - key: PORT
+        value: "8000"
+      # Neon's direct address, without "-pooler".
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        value: neondb
+      - key: DB_APP_PASSWORD
+        sync: false
+      # Read by the PostgreSQL client itself: encrypt, and check that the server is the real one.
+      - key: PGSSLMODE
+        value: verify-full
+      - key: PGSSLROOTCERT
+        value: /etc/ssl/certs/ca-certificates.crt
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DEMO_ACCESS
+        value: "true"
+      # Copy the value Render makes to the Cloudflare Worker.
+      - key: PROXY_KEY
+        generateValue: true

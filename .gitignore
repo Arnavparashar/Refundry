@@ -16,6 +16,8 @@ htmlcov/
 
 # Node
 node_modules/
+.wrangler/
+.dev.vars*
 dist/
 *.tsbuildinfo
 playwright-report/

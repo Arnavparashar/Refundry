@@ -187,6 +187,7 @@ the Docker version.
   <tr><td><a href="docs/PRODUCT.md">Product</a></td><td>Who it is for and what each screen does</td></tr>
   <tr><td><a href="docs/ARCHITECTURE.md">Architecture</a></td><td>Modules, data, API, sessions and logs</td></tr>
   <tr><td><a href="docs/RULES.md">Refund rules</a></td><td>The RBI turnaround rules the app applies, with worked examples</td></tr>
+  <tr><td><a href="docs/DEPLOY.md">Put it online</a></td><td>Free hosting, step by step. Not deployed yet</td></tr>
   <tr><td><a href="docs/ROADMAP.md">Roadmap</a></td><td>What comes next, in order</td></tr>
 </table>
 
