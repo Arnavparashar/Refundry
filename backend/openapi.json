@@ -1470,7 +1470,6 @@
           "VALIDATION_FAILED",
           "TOO_MANY_ATTEMPTS",
           "INTERNAL_ERROR",
-          "NOT_IMPLEMENTED",
           "NOT_READY"
         ],
         "title": "ErrorCode"
