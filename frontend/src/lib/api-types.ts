@@ -299,6 +299,8 @@ export interface components {
             /** Complaint */
             complaint: string;
             payment: components["schemas"]["PaymentDetail"] | null;
+            /** @description What the linked payment is owed today. Null when no payment is linked. */
+            refund: components["schemas"]["RefundAnswer"] | null;
             created_by: components["schemas"]["UserRef"];
             /**
              * Updated At
@@ -623,6 +625,49 @@ export interface components {
          * @enum {string}
          */
         PaymentType: "PERSON" | "MERCHANT";
+        /** RefundAnswer */
+        RefundAnswer: {
+            outcome: components["schemas"]["RefundOutcome"];
+            /** @description Null when the payment did not fail, or its record contradicts itself. */
+            calculation: components["schemas"]["RefundCalculation"] | null;
+        };
+        /** RefundCalculation */
+        RefundCalculation: {
+            /**
+             * Refund Paise
+             * @description Zero when the payment has already reversed.
+             */
+            refund_paise: number;
+            /** Compensation Paise */
+            compensation_paise: number;
+            /** Total Paise */
+            total_paise: number;
+            /**
+             * Reversal Due By
+             * Format: date
+             */
+            reversal_due_by: string;
+            /**
+             * Days Allowed
+             * @description Days after the payment date.
+             */
+            days_allowed: number;
+            /** Days Late */
+            days_late: number;
+            /** Compensation Per Day Paise */
+            compensation_per_day_paise: number;
+            /**
+             * Calculated For
+             * Format: date
+             * @description The reversal date, or today in India if the payment has not reversed.
+             */
+            calculated_for: string;
+        };
+        /**
+         * RefundOutcome
+         * @enum {string}
+         */
+        RefundOutcome: "DUE" | "REVERSED" | "NOT_FAILED" | "INCONSISTENT";
         /**
          * Role
          * @enum {string}

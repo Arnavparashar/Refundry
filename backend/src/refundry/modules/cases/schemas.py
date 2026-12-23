@@ -15,6 +15,7 @@ from refundry.core.schemas import (
 )
 from refundry.modules.auth.schemas import UserRef
 from refundry.modules.payments.schemas import PaymentBrief, PaymentDetail, PaymentReference
+from refundry.modules.rules.schemas import RefundAnswer
 
 
 class CaseStatus(StrEnum):
@@ -69,6 +70,9 @@ class CaseSummary(_CaseBase):
 class CaseDetail(_CaseBase):
     complaint: str
     payment: PaymentDetail | None
+    refund: RefundAnswer | None = Field(
+        description="What the linked payment is owed today. Null when no payment is linked."
+    )
     created_by: UserRef
     updated_at: UtcDatetime
 

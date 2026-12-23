@@ -15,6 +15,7 @@ from httpx import Response
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
+from refundry.core.clock import india_date
 from refundry.core.errors import ErrorCode
 from refundry.modules.cases.schemas import CaseCreate
 from refundry.modules.cases.service import CaseService, Change, linked_case_lookup
@@ -63,7 +64,8 @@ def race(app: FastAPI, owner: Engine, staff: TestClient, clock: FakeClock) -> Ra
         with ThreadPoolExecutor(1) as pool:
             with Session(app.state.engine) as db, db.begin():
                 payments = PaymentService(db, linked_case_lookup(db))
-                change(CaseService(db, payments), Change(meera, str(uuid4()), clock.now()))
+                service = CaseService(db, payments, india_date(clock.now()))
+                change(service, Change(meera, str(uuid4()), clock.now()))
                 response = pool.submit(request)
                 _wait_until_blocked(owner)
             return response.result(timeout=10)
