@@ -19,10 +19,6 @@ export function resetDb() {
   db = fresh();
 }
 
-export function restoreDb(saved: string) {
-  db = JSON.parse(saved) as State;
-}
-
 export function signIn(name: keyof typeof users) {
   db.user = users[name];
   db.csrfToken = crypto.randomUUID();

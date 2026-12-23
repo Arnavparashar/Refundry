@@ -6,11 +6,6 @@ import { App } from "./App";
 import { createQueryClient } from "./query-client";
 import { routes } from "./routes";
 
-if (import.meta.env.MODE === "mock") {
-  const { startMocks } = await import("../../tests/mocks/browser");
-  await startMocks();
-}
-
 const root = document.getElementById("root");
 if (!root) throw new Error("The page has no #root element.");
 
