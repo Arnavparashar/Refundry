@@ -112,3 +112,17 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: cp .env.example .env
+      - run: docker compose up -d --build --wait
+      - name: The web server reaches the API and its database
+        run: curl --fail --silent --show-error http://localhost:8080/health/ready
+      - if: failure()
+        run: docker compose logs
