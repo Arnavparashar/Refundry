@@ -41,6 +41,7 @@ _SETS_COOKIE: dict[int | str, dict[str, Any]] = {
             ErrorCode.CSRF_FAILED,
             ErrorCode.VALIDATION_FAILED,
             ErrorCode.TOO_MANY_ATTEMPTS,
+            ErrorCode.TOO_MANY_REQUESTS,
         ),
     },
 )

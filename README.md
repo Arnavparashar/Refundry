@@ -121,7 +121,9 @@ Open <http://localhost:8080>. There is no login page: visitors start as staff an
 approver at the top. Setting `DEMO_ACCESS=false` in `.env` closes this, and then only the API's
 password sign-in works.
 
-Stop it with `docker compose down`. Your data is kept.
+Stop it with `docker compose down`. Your data is kept. To run it as a public demo, add
+`--profile demo` after `docker compose`: every case is then deleted at 03:00 India time and the
+simulated data loaded again.
 
 <details>
 <summary><b>Develop it</b></summary>
@@ -190,7 +192,8 @@ the Docker version.
 
 ## Known limits
 
-- Everyone who opens a demo shares the same data, so visitors see the cases others add.
-- Login attempts are counted in memory, so the limit is correct for one API process only.
+- Everyone who opens a demo shares the same data, so visitors see the cases others add until
+  the nightly reset.
+- Login attempts and requests are counted in memory, so the limits are correct for one API process only.
 - The case list cannot be sorted by amount, because amounts belong to the payments module.
 - One simulated bank holds both sides of every payment.

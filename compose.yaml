@@ -35,6 +35,25 @@ services:
       db:
         condition: service_healthy
 
+  # For a public demo: `docker compose --profile demo up`. Deletes every case at 03:00 India time.
+  reset:
+    profiles: [demo]
+    image: refundry-api
+    command: python -m refundry.manage reset --every-night
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
+      DEMO_ACCESS: ${DEMO_ACCESS:-false}
+      DEMO_STAFF_PASSWORD: ${DEMO_STAFF_PASSWORD}
+      DEMO_APPROVER_PASSWORD: ${DEMO_APPROVER_PASSWORD}
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
   # No published port: only the web server can reach it.
   api:
     build: backend

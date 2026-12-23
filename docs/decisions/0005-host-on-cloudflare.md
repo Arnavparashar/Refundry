@@ -8,8 +8,9 @@ Cloudflare Containers, behind the same Worker, so the app and its API share one 
 **Why.** One address keeps the session cookie first-party and needs no cross-origin rules. A
 container runs the backend as it runs locally, with no rewrite for the Python Workers runtime.
 
-**Cost.** Containers need the paid Workers plan. Login limits are counted in memory, so only one
+**Cost.** Containers need the paid Workers plan. Login and visitor limits are counted in memory, so only one
 backend instance may run until they move to the database.
 
-**Open.** Cloudflare does not run PostgreSQL itself, so the database needs another provider. It must
+**Open.** The API must be given the real visitor address, or everyone shares one limit. The nightly
+reset needs a scheduled job with the owner's password. Cloudflare does not run PostgreSQL itself, so the database needs another provider. It must
 allow a second role with limited rights, which the append-only history depends on.

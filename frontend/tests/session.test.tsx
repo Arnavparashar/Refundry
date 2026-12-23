@@ -77,3 +77,19 @@ it("copes with a reply that is not from the API", async () => {
   openApp("/cases");
   expect(await screen.findByRole("alert")).toHaveTextContent("did not answer as expected");
 });
+
+it("says to wait when a visitor asks for too much, and offers another try", async () => {
+  server.use(
+    http.get(
+      "/api/v1/cases",
+      () => fail("TOO_MANY_REQUESTS", "Too many requests. Wait a minute."),
+      {
+        once: true,
+      },
+    ),
+  );
+  const { user } = openApp("/cases");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Too many requests.");
+  await user.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByRole("link", { name: "RF-000127" })).toBeVisible();
+});

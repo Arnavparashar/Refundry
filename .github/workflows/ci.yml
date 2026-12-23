@@ -146,6 +146,8 @@ jobs:
           for i in 1 2 3 4 5 6; do replies+="$(sign_in meera wrong "$i")"; done
           echo "$replies"
           test "$replies" = '200 401 401 401 401 401 429 '
+      - name: The nightly reset works
+        run: docker compose run --rm reset python -m refundry.manage reset
       - name: Show why it failed
         if: failure()
         run: |

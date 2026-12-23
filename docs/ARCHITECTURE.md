@@ -121,7 +121,7 @@ Every error has one shape:
 | 405 | `METHOD_NOT_ALLOWED` |
 | 409 | `INVALID_TRANSITION`, `PAYMENT_ALREADY_LINKED` |
 | 422 | `VALIDATION_FAILED` (also for an ID that is not a UUID) |
-| 429 | `TOO_MANY_ATTEMPTS` (with `Retry-After`) |
+| 429 | `TOO_MANY_ATTEMPTS`, `TOO_MANY_REQUESTS` (with `Retry-After`) |
 | 500, 503 | `INTERNAL_ERROR`, `NOT_READY` |
 
 ## Sessions and CSRF
@@ -137,6 +137,16 @@ Every error has one shape:
   uses it on arrival. It is off by default. See
   [decision 6](decisions/0006-open-demo.md).
 
+## Limits and the nightly reset
+
+- One address may send 300 API requests a minute, of which 30 may be changes. An IPv6 /64 counts as
+  one address. `VISITOR_REQUESTS_PER_MINUTE` and `VISITOR_CHANGES_PER_MINUTE` change this. Counters
+  are in memory, like the login limit.
+- `python -m refundry.manage reset` deletes every case and payment and loads the simulated data, in
+  one transaction. `--every-night` keeps running and does it at 03:00 India time.
+- It needs the owner's password, which the API never has, and refuses to run unless `DEMO_ACCESS` is
+  on. In Docker it is the `reset` service, started only with `--profile demo`.
+
 ## Requests and logs
 
 Each request gets an ID, returned in `X-Request-ID`, in errors, in logs and in audit rows. Logs are
@@ -150,6 +160,7 @@ JSON and never contain passwords, tokens, complaint text or full UPI IDs.
 |---|---|
 | `db` | PostgreSQL |
 | `setup` | Creates the API's database role, migrates, loads the simulated data and exits |
+| `reset` | Restores the demo each night. Off unless `--profile demo` is given |
 | `api` | The backend. It has no published port and never receives the owner's password |
 | `web` | nginx. Serves the built app and passes `/api` and `/health` to the backend |
 

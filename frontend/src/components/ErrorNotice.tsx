@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ApiError, isTransient } from "@/lib/errors";
+import { ApiError, hasCode, isTransient } from "@/lib/errors";
 import { Button } from "./Button";
 import { FaultIcon } from "./icons";
 
@@ -33,7 +33,7 @@ export function ErrorNotice({ error, title, onRetry, children }: Props) {
         {known?.requestId && (
           <p className="mt-1 text-xs break-all text-soft">Request ID {known.requestId}</p>
         )}
-        {onRetry && isTransient(error) && (
+        {onRetry && (isTransient(error) || hasCode(error, "TOO_MANY_REQUESTS")) && (
           <Button className="mt-2" onClick={onRetry}>
             Try again
           </Button>

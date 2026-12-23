@@ -27,6 +27,7 @@ class ErrorCode(StrEnum):
     PAYMENT_ALREADY_LINKED = "PAYMENT_ALREADY_LINKED"
     VALIDATION_FAILED = "VALIDATION_FAILED"
     TOO_MANY_ATTEMPTS = "TOO_MANY_ATTEMPTS"
+    TOO_MANY_REQUESTS = "TOO_MANY_REQUESTS"
     INTERNAL_ERROR = "INTERNAL_ERROR"
     NOT_READY = "NOT_READY"
 
@@ -44,6 +45,7 @@ STATUS: Mapping[ErrorCode, HTTPStatus] = {
     ErrorCode.PAYMENT_ALREADY_LINKED: HTTPStatus.CONFLICT,
     ErrorCode.VALIDATION_FAILED: HTTPStatus.UNPROCESSABLE_ENTITY,
     ErrorCode.TOO_MANY_ATTEMPTS: HTTPStatus.TOO_MANY_REQUESTS,
+    ErrorCode.TOO_MANY_REQUESTS: HTTPStatus.TOO_MANY_REQUESTS,
     ErrorCode.INTERNAL_ERROR: HTTPStatus.INTERNAL_SERVER_ERROR,
     ErrorCode.NOT_READY: HTTPStatus.SERVICE_UNAVAILABLE,
 }
@@ -92,8 +94,8 @@ def error_responses(*codes: ErrorCode) -> dict[int | str, dict[str, Any]]:
         status: {"model": ErrorResponse, "description": ", ".join(names)}
         for status, names in by_status.items()
     }
-    if ErrorCode.TOO_MANY_ATTEMPTS in codes:
-        responses[STATUS[ErrorCode.TOO_MANY_ATTEMPTS].value]["headers"] = {
+    if HTTPStatus.TOO_MANY_REQUESTS.value in responses:
+        responses[HTTPStatus.TOO_MANY_REQUESTS.value]["headers"] = {
             "Retry-After": {
                 "description": "Seconds to wait before trying again.",
                 "required": True,
