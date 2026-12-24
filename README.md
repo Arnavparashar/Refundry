@@ -110,18 +110,17 @@ explains the trade-offs.
 
 ### Design choices
 
-<table>
-  <tr><th align="left" width="260">Choice</th><th align="left" width="580">How it is kept</th></tr>
-  <tr><td><b>History cannot be rewritten</b></td><td>The API's database role has no right to update or delete case history. Each history row commits with the change it records.</td></tr>
-  <tr><td><b>One payment, one case</b></td><td>A unique constraint stops two cases claiming the same payment, even at the same moment.</td></tr>
-  <tr><td><b>Fixed rules decide what is owed</b></td><td>A small pure function, tested against worked examples. If a record contradicts itself, the app shows no amount and asks staff to check it.</td></tr>
-  <tr><td><b>Money is integer paise</b></td><td>No floating-point amounts in the API, database or screens.</td></tr>
-  <tr><td><b>Permissions are checked on the server</b></td><td>Tests call every protected endpoint as staff, as an approver and with no session.</td></tr>
-  <tr><td><b>The API schema is the contract</b></td><td>Frontend types are generated from it, and CI fails if they differ.</td></tr>
-  <tr><td><b>Dates follow India</b></td><td>Times are stored in UTC and dates worked out in <code>Asia/Kolkata</code>, so a payment at 00:30 belongs to that day.</td></tr>
-</table>
+**The case history can't be rewritten.** The API's database role has no right to update or delete it,
+and each history row is saved together with the change it records.
 
-The reasoning and trade-offs are in the [decision records](docs/decisions).
+**Two cases can't claim the same payment.** The database enforces this, so it holds even when two people
+link the payment at the same moment.
+
+**Fixed rules decide the amount, not AI.** They are one small function, tested against worked examples.
+If a payment's records contradict each other, the app shows no amount and asks staff to check.
+
+The [decision records](docs/decisions) cover the reasoning and trade-offs, and
+[Architecture](docs/ARCHITECTURE.md) has the rest.
 
 ## Run it
 
