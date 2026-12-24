@@ -65,7 +65,9 @@ function CaseView({ item }: { item: CaseDetail }) {
       <CaseHeader item={item} />
       <div className="grid gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-6">
-          <CaseRefund item={item} />
+          {item.payment && item.refund && (
+            <CaseRefund payment={item.payment} refund={item.refund} />
+          )}
           <section aria-labelledby="complaint">
             <h2 id="complaint" className="font-semibold">
               Complaint

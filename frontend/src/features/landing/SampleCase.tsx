@@ -35,7 +35,7 @@ export function SampleCase() {
           ))}
         </div>
       </div>
-      <CaseRefund item={{ payment, refund: day.refund }} isBare />
+      <CaseRefund payment={payment} refund={day.refund} isBare />
     </section>
   );
 }

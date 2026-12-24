@@ -24,7 +24,7 @@ it("switches to approver and back without leaving the page", async () => {
     expect(screen.queryByRole("link", { name: "New case" })).not.toBeInTheDocument();
   });
   expect(await viewAs("Approver")).toHaveAttribute("aria-pressed", "true");
-  expect(await screen.findByRole("link", { name: "RF-000127" })).toBeVisible();
+  expect(await screen.findByRole("link", { name: "RF-000123" })).toBeVisible();
   await user.click(await viewAs("Staff"));
   expect(await screen.findByRole("link", { name: "New case" })).toBeVisible();
   expect(address()).toBe("/cases");
@@ -33,10 +33,10 @@ it("switches to approver and back without leaving the page", async () => {
 it("renews an ended session in the same role and loads the page", async () => {
   signIn("vikram");
   const { user } = openApp("/cases");
-  await screen.findByRole("link", { name: "RF-000127" });
+  await screen.findByRole("link", { name: "RF-000123" });
   db.user = null;
-  await user.click(screen.getByRole("link", { name: "RF-000127" }));
-  expect(await screen.findByRole("heading", { level: 1, name: /RF-000127/ })).toBeVisible();
+  await user.click(screen.getByRole("link", { name: "RF-000123" }));
+  expect(await screen.findByRole("heading", { level: 1, name: /RF-000123/ })).toBeVisible();
   expect(await viewAs("Approver")).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -91,7 +91,7 @@ it("says to wait when a visitor asks for too much, and offers another try", asyn
   const { user } = openApp("/cases");
   expect(await screen.findByRole("alert")).toHaveTextContent("Too many requests.");
   await user.click(screen.getByRole("button", { name: "Try again" }));
-  expect(await screen.findByRole("link", { name: "RF-000127" })).toBeVisible();
+  expect(await screen.findByRole("link", { name: "RF-000123" })).toBeVisible();
 });
 
 it("waits for a sleeping server, and says why it is slow", async () => {

@@ -1,12 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { CaseRefund } from "@/features/cases/CaseRefund";
-import type { CaseDetail } from "@/lib/types";
+import { Deadline } from "@/features/cases/Deadline";
+import type { RefundAnswer } from "@/lib/types";
 import { caseDetail, findCase } from "./mocks/db";
 
-function show(refund: CaseDetail["refund"], payment?: null) {
-  const item = caseDetail(findCase("Ramesh Kulkarni"));
-  render(<CaseRefund item={{ ...item, ...(payment === null && { payment }), refund }} />);
+function show(refund: RefundAnswer) {
+  const { payment } = caseDetail(findCase("Ramesh Kulkarni"));
+  if (!payment) throw new Error("This case needs a payment.");
+  render(<CaseRefund payment={payment} refund={refund} />);
 }
 
 /** The value shown under a label. */
@@ -52,7 +54,17 @@ it.each([
   expect(screen.queryByText(/₹/)).not.toBeInTheDocument();
 });
 
-it("asks for a payment before anything can be worked out", () => {
-  show(null, null);
-  expect(screen.getByText("Link the payment first.")).toBeVisible();
+it.each([
+  ["DUE", { days_late: 4 }, "4 days late"],
+  ["DUE", { days_late: 1 }, "1 day late"],
+  ["DUE", { days_late: 0, calculated_for: "2026-12-26" }, "Due today"],
+  ["DUE", { days_late: 0, calculated_for: "2026-12-25" }, "1 day left"],
+  ["REVERSED", { days_late: 4 }, "Returned 4 days late"],
+  ["REVERSED", { days_late: 0 }, "Returned"],
+  ["NOT_FAILED", null, "No refund due"],
+  ["INCONSISTENT", null, "Check by hand"],
+] as const)("sums up a deadline: %s %o", (outcome, change, text) => {
+  const calculation = change && { ...late, ...change };
+  const { container } = render(<Deadline refund={{ outcome, calculation }} />);
+  expect(container).toHaveTextContent(new RegExp(`^${text}$`));
 });

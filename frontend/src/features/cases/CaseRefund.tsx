@@ -1,16 +1,19 @@
 import type { ReactNode } from "react";
 import { formatPaise } from "@/lib/money";
 import { formatDay } from "@/lib/time";
-import type { CaseDetail, RefundCalculation } from "@/lib/types";
+import type { PaymentDetail, RefundAnswer, RefundCalculation } from "@/lib/types";
 import { DeadlineLine } from "./DeadlineLine";
 
-type Item = Pick<CaseDetail, "payment" | "refund">;
+interface Owed {
+  payment: PaymentDetail;
+  refund: RefundAnswer;
+}
 
 /**
  * What the linked payment is owed. The server works it out; no amount is calculated here.
  * Its three columns match the payment timeline. `isBare` leaves out the box around it.
  */
-export function CaseRefund({ item, isBare = false }: { item: Item; isBare?: boolean }) {
+export function CaseRefund({ payment, refund, isBare = false }: Owed & { isBare?: boolean }) {
   return (
     <section
       aria-labelledby="refund"
@@ -19,15 +22,12 @@ export function CaseRefund({ item, isBare = false }: { item: Item; isBare?: bool
       <h2 id="refund" className="sr-only">
         Refund
       </h2>
-      <Answer item={item} />
+      <Answer payment={payment} refund={refund} />
     </section>
   );
 }
 
-function Answer({ item: { payment, refund } }: { item: Item }) {
-  if (!payment || !refund) {
-    return <Message title="Nothing to work out yet">Link the payment first.</Message>;
-  }
+function Answer({ payment, refund }: Owed) {
   const { calculation, outcome } = refund;
   if (outcome === "NOT_FAILED") {
     return (
