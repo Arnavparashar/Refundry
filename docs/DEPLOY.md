@@ -1,6 +1,6 @@
 # Put the demo online for free
 
-Not deployed yet. Reasons and trade-offs are in [decision 7](decisions/0007-free-hosting.md).
+Live at <https://refundry.arnavparashar.workers.dev>. Reasons and trade-offs are in [decision 7](decisions/0007-free-hosting.md).
 
 | Part | Where | File |
 |---|---|---|
@@ -70,6 +70,9 @@ npx wrangler login
 npm run deploy
 npx wrangler secret put PROXY_KEY   # paste Render's value
 ```
+
+In Cloudflare's dashboard instead, add it with the type **Secret**. A plain variable is removed by the
+next deploy.
 
 ## 5. Check it before sharing the link
 
