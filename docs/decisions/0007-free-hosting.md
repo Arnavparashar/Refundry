@@ -1,6 +1,6 @@
 # 7. Host the demo for free
 
-**Status.** Prepared. Nothing is deployed yet. The steps are in [DEPLOY.md](../DEPLOY.md).
+**Status.** In use since 24 December 2026. The steps are in [DEPLOY.md](../DEPLOY.md).
 
 **Decision.** Keep the website on Cloudflare Workers, and run the backend's Docker image on Render
 and PostgreSQL on Neon, all on free plans. The Worker passes `/api` on to Render, so the app and its

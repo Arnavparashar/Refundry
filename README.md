@@ -13,7 +13,7 @@ A refund desk for UPI payments that left the customer's account and never reache
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python-27241f)
 ![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-27241f)
 
-[Run it](#run-it) &nbsp;•&nbsp; [How it is built](#how-it-is-built) &nbsp;•&nbsp; [Refund rules](docs/RULES.md) &nbsp;•&nbsp; [Roadmap](docs/ROADMAP.md)
+**[Live demo](https://refundry.arnavparashar.workers.dev)** &nbsp;•&nbsp; [Run it](#run-it) &nbsp;•&nbsp; [How it is built](#how-it-is-built) &nbsp;•&nbsp; [Refund rules](docs/RULES.md) &nbsp;•&nbsp; [Roadmap](docs/ROADMAP.md)
 
 <img src="docs/images/landing.png" alt="The landing page: the money left, it never arrived">
 
@@ -28,6 +28,8 @@ step goes into a history that cannot be edited.
 > [!NOTE]
 > **All data is simulated.** Every bank, person, payment and complaint here is invented. This is a
 > portfolio project, not a product in use, and it makes no claim of regulatory compliance.
+>
+> The live demo runs on free hosting, so the first visit can take about a minute to start.
 
 ## How it works
 
@@ -187,7 +189,7 @@ the Docker version.
   <tr><td><a href="docs/PRODUCT.md">Product</a></td><td>Who it is for and what each screen does</td></tr>
   <tr><td><a href="docs/ARCHITECTURE.md">Architecture</a></td><td>Modules, data, API, sessions and logs</td></tr>
   <tr><td><a href="docs/RULES.md">Refund rules</a></td><td>The RBI turnaround rules the app applies, with worked examples</td></tr>
-  <tr><td><a href="docs/DEPLOY.md">Put it online</a></td><td>Free hosting, step by step. Not deployed yet</td></tr>
+  <tr><td><a href="docs/DEPLOY.md">Put it online</a></td><td>Free hosting, step by step</td></tr>
   <tr><td><a href="docs/ROADMAP.md">Roadmap</a></td><td>What comes next, in order</td></tr>
 </table>
 
