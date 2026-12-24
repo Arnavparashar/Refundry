@@ -58,21 +58,14 @@ Change anything you like. The simulated data is loaded fresh every night.
 
 <img src="docs/images/case-list.png" alt="The case list with customer, amount, status, age and assignee">
 
-## What works
+## Where it stands
 
-<table>
-  <tr><th align="left" width="580">Part</th><th align="left" width="260">State</th></tr>
-  <tr><td>Cases: list, search, detail, new case</td><td>✅ Working</td></tr>
-  <tr><td>Payment search and event timeline</td><td>✅ Working</td></tr>
-  <tr><td>Refund, deadline and compensation rules</td><td>✅ Working</td></tr>
-  <tr><td>Append-only case history</td><td>✅ Working</td></tr>
-  <tr><td>Staff and approver roles, open to visitors without a password</td><td>✅ Working</td></tr>
-  <tr><td>Approval by a second person</td><td>Not built yet</td></tr>
-  <tr><td>Double-entry ledger, paying each refund exactly once</td><td>Not built yet</td></tr>
-  <tr><td>Reading Hindi, English and Hinglish complaints with AI</td><td>Not built yet</td></tr>
-</table>
+Staff can take a case from complaint to amount owed: open it, find and link the payment, follow what
+happened to the money, and see the refund, deadline and compensation.
 
-The unbuilt parts have typed interfaces in the backend and are labelled "Not built yet" in the app.
+Next come approval by a second person, a double-entry ledger that pays each refund exactly once, and
+reading complaints written in Hindi, English or Hinglish. None of these is built yet, and the app says
+so where they will appear. The [roadmap](docs/ROADMAP.md) has the order.
 
 ## How it is built
 
