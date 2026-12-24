@@ -27,19 +27,6 @@ const promises = [
   ],
 ];
 
-const built = [
-  "Cases and payment search",
-  "Payment timeline",
-  "Refund, deadline and compensation",
-  "Permanent case history",
-  "Staff and approver roles",
-];
-const planned = [
-  "Approval by a second person",
-  "A ledger that pays each refund once",
-  "AI that reads Hindi, English and Hinglish",
-];
-
 export function LandingPage() {
   useEffect(() => {
     document.title = "Refundry: find the money, return the money";
@@ -109,10 +96,16 @@ export function LandingPage() {
           className={`${width} grid items-baseline gap-x-6 gap-y-7 py-20 md:grid-cols-3`}
         >
           <h2 id="progress" className="text-3xl font-semibold">
-            What works today
+            Where it stands
           </h2>
-          <Progress title="Working" items={built} />
-          <Progress title="Not built yet" items={planned} />
+          <p className="text-lg text-soft md:pr-6">
+            Staff can take a case from the complaint to the amount owed. What they cannot do yet is
+            pay it.
+          </p>
+          <p className="text-lg text-soft md:pr-6">
+            Next come approval by a second person, a ledger that pays each refund once, and reading
+            complaints in Hindi, English and Hinglish.
+          </p>
         </section>
       </main>
 
@@ -125,18 +118,5 @@ export function LandingPage() {
         </div>
       </footer>
     </>
-  );
-}
-
-function Progress({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div className="md:pr-6">
-      <h3 className="text-xl font-semibold">{title}</h3>
-      <ul className="space-y-2 pt-3 text-lg text-soft">
-        {items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    </div>
   );
 }
