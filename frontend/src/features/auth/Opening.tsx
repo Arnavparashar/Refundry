@@ -28,7 +28,8 @@ export function Opening() {
   useEffect(() => {
     const started = Date.now();
     const timer = setInterval(() => {
-      setSeconds(Math.floor((Date.now() - started) / 1000));
+      // A tick can come a moment early, so round to the nearest second.
+      setSeconds(Math.round((Date.now() - started) / 1000));
     }, 1000);
     return () => {
       clearInterval(timer);
