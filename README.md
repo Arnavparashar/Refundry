@@ -13,9 +13,13 @@ A refund desk for UPI payments that left the customer's account and never reache
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python-27241f)
 ![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-27241f)
 
-**[Live demo](https://refundry.arnavparashar.workers.dev)** &nbsp;•&nbsp; [Run it](#run-it) &nbsp;•&nbsp; [How it is built](#how-it-is-built) &nbsp;•&nbsp; [Refund rules](docs/RULES.md) &nbsp;•&nbsp; [Roadmap](docs/ROADMAP.md)
+<a href="https://refundry.arnavparashar.workers.dev"><img src="https://img.shields.io/badge/Open_the_live_demo-ff9142?style=for-the-badge" alt="Open the live demo"></a>
 
-<img src="docs/images/landing.png" alt="The landing page: the money left, it never arrived">
+No sign-up or password. The first visit can take about a minute while the free server starts.
+
+[Run it](#run-it) &nbsp;•&nbsp; [How it is built](#how-it-is-built) &nbsp;•&nbsp; [Refund rules](docs/RULES.md) &nbsp;•&nbsp; [Roadmap](docs/ROADMAP.md)
+
+<a href="https://refundry.arnavparashar.workers.dev"><img src="docs/images/landing.png" alt="The landing page: the money left, it never arrived"></a>
 
 <br><br>
 
@@ -28,8 +32,17 @@ step goes into a history that cannot be edited.
 > [!NOTE]
 > **All data is simulated.** Every bank, person, payment and complaint here is invented. This is a
 > portfolio project, not a product in use, and it makes no claim of regulatory compliance.
->
-> The live demo runs on free hosting, so the first visit can take about a minute to start.
+
+## Try it
+
+Open the [live demo](https://refundry.arnavparashar.workers.dev), then:
+
+1. **Search for "Rohan" and open a case.** See where the money stopped, the deadline and what is owed.
+2. **Choose "Start investigating" on a new case.** The case is assigned to you and the step joins its history.
+3. **Add a case with "New case".** Then find its payment and link it.
+4. **Switch to "Approver" at the top.** Approvers can read cases but not change them.
+
+Change anything you like. The simulated data is loaded fresh every night.
 
 ## How it works
 
@@ -84,8 +97,23 @@ One backend, split into modules that own their tables and call each other throug
   <tr><td>Frontend</td><td>React, TypeScript, Vite, TanStack Query, React Router, Tailwind CSS</td></tr>
   <tr><td>Backend</td><td>Python, FastAPI, Pydantic, SQLAlchemy, Alembic</td></tr>
   <tr><td>Database</td><td>PostgreSQL</td></tr>
-  <tr><td>Checks</td><td>pytest, Vitest, Ruff, mypy, ESLint, Prettier, GitHub Actions</td></tr>
+  <tr><td>Checks</td><td>pytest, Vitest, Ruff, mypy, ESLint, Prettier, Playwright, GitHub Actions</td></tr>
+  <tr><td>Live demo</td><td>Cloudflare Workers, Render, Neon</td></tr>
 </table>
+
+### Where the live demo runs
+
+```mermaid
+flowchart LR
+    V["Visitor"] --> W["Cloudflare Worker<br>website and API proxy"]
+    W -->|"secret key"| A["Render<br>FastAPI in Docker"]
+    A -->|"TLS"| N[("Neon<br>PostgreSQL")]
+    G["GitHub Actions<br>nightly reset"] --> N
+```
+
+The website and API share one address, so the session cookie stays first-party. The API refuses requests
+that did not come through the Worker. It all runs on free plans, and [decision 7](docs/decisions/0007-free-hosting.md)
+explains the trade-offs.
 
 ### Design choices
 
@@ -199,4 +227,5 @@ the Docker version.
   the nightly reset.
 - Login attempts and requests are counted in memory, so the limits are correct for one API process only.
 - The case list cannot be sorted by amount, because amounts belong to the payments module.
+- The live demo sleeps after 15 quiet minutes, so the next visitor waits while it starts.
 - One simulated bank holds both sides of every payment.
