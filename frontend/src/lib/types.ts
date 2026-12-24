@@ -4,6 +4,7 @@ type Schemas = components["schemas"];
 
 export type CaseDetail = Schemas["CaseDetail"];
 export type CaseEvent = Schemas["CaseEvent"];
+export type CaseGroup = Schemas["CaseGroup"];
 export type CaseList = Schemas["CaseList"];
 export type CaseSort = Schemas["CaseSort"];
 export type CaseStatus = Schemas["CaseStatus"];

@@ -1,9 +1,15 @@
 """Applies the rules to a payment record."""
 
 import datetime as dt
+from collections.abc import Mapping
 
-from refundry.core.clock import india_date
-from refundry.modules.payments.schemas import EventOutcome, PaymentDetail, PaymentEventKind
+from refundry.core.clock import india_date, india_day_bounds
+from refundry.modules.payments.schemas import (
+    EventOutcome,
+    PaymentDetail,
+    PaymentEventKind,
+    PaymentType,
+)
 from refundry.modules.rules.engine import (
     COMPENSATION_PER_DAY_PAISE,
     DAYS_ALLOWED,
@@ -30,6 +36,14 @@ def _facts(payment: PaymentDetail) -> PaymentFacts:
         credited=PaymentEventKind.CREDIT in done,
         reversed_on=india_date(reversal.occurred_at) if reversal else None,
     )
+
+
+def late_if_paid_before(on: dt.date) -> Mapping[PaymentType, dt.datetime]:
+    """An unreversed payment is late on `on` if it was made before the time for its type."""
+    return {
+        type_: india_day_bounds(on - dt.timedelta(days=days))[0]
+        for type_, days in DAYS_ALLOWED.items()
+    }
 
 
 def refund_for(payment: PaymentDetail, on: dt.date) -> RefundAnswer:

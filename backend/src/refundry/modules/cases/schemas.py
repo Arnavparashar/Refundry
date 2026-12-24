@@ -33,6 +33,17 @@ class CaseSort(StrEnum):
     REFERENCE = "reference"
     CUSTOMER_NAME = "customer_name"
     STATUS = "status"
+    DEADLINE = "deadline"
+
+
+class CaseGroup(StrEnum):
+    """Which cases need what. A payment that did not fail, or whose record contradicts itself, is
+    in none of them."""
+
+    LATE = "LATE"
+    ON_TIME = "ON_TIME"
+    NO_PAYMENT = "NO_PAYMENT"
+    RETURNED = "RETURNED"
 
 
 class CaseCreate(RequestBody):
@@ -61,6 +72,9 @@ class _CaseBase(BaseModel):
         description="What the customer reported. It may match no payment."
     )
     created_at: UtcDatetime
+    refund: RefundAnswer | None = Field(
+        description="What the linked payment is owed today. Null when no payment is linked."
+    )
 
 
 class CaseSummary(_CaseBase):
@@ -70,15 +84,22 @@ class CaseSummary(_CaseBase):
 class CaseDetail(_CaseBase):
     complaint: str
     payment: PaymentDetail | None
-    refund: RefundAnswer | None = Field(
-        description="What the linked payment is owed today. Null when no payment is linked."
-    )
     created_by: UserRef
     updated_at: UtcDatetime
 
 
+class GroupCounts(BaseModel):
+    """Cases matching the search and status, whichever group was asked for."""
+
+    all: int
+    late: int = Field(description="Not reversed, and past the deadline.")
+    on_time: int = Field(description="Not reversed, with the deadline today or later.")
+    no_payment: int
+    returned: int
+
+
 class CaseList(Page[CaseSummary]):
-    pass
+    groups: GroupCounts
 
 
 class CaseListQuery(PageQuery):
@@ -90,5 +111,9 @@ class CaseListQuery(PageQuery):
         description="Matches case reference, customer name or reported payment reference.",
     )
     status: list[CaseStatus] = Field(default=[], description="Repeat to include several.")
-    sort: CaseSort = CaseSort.CREATED_AT
+    group: CaseGroup | None = None
+    sort: CaseSort = Field(
+        default=CaseSort.CREATED_AT,
+        description="By deadline, cases with nothing to reverse always come last.",
+    )
     order: SortOrder = SortOrder.DESC
