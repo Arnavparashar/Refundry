@@ -1,29 +1,7 @@
-import { useEffect, useState } from "react";
 import { Outlet } from "react-router";
 import { ErrorNotice } from "@/components/ErrorNotice";
-import { Loading } from "@/components/Loading";
+import { BeforeDesk, Opening } from "./Opening";
 import { UserContext, useSession } from "./session";
-
-const SLOW_MS = 3_000;
-
-function Opening() {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSlow(true);
-    }, SLOW_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
-  return (
-    <Loading>
-      {slow
-        ? "Starting the demo. It sleeps when nobody is using it, so this can take about a minute."
-        : "Opening the desk…"}
-    </Loading>
-  );
-}
 
 export function RequireSession() {
   const session = useSession();
@@ -36,16 +14,18 @@ export function RequireSession() {
     );
   }
   return (
-    <main className="max-w-xl p-4 sm:p-6">
+    <BeforeDesk>
       {session.isPending ? (
         <Opening />
       ) : (
-        <ErrorNotice
-          title="The desk could not be opened."
-          error={session.error}
-          onRetry={() => void session.refetch()}
-        />
+        <div className="max-w-xl py-6">
+          <ErrorNotice
+            title="The desk could not be opened."
+            error={session.error}
+            onRetry={() => void session.refetch()}
+          />
+        </div>
       )}
-    </main>
+    </BeforeDesk>
   );
 }

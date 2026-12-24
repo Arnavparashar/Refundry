@@ -106,6 +106,9 @@ it("waits for a sleeping server, and says why it is slow", async () => {
   );
   openApp("/cases", { starting: { retries: 5, delay: 1_800 } });
   expect(await screen.findByText("Opening the desk…")).toBeVisible();
-  expect(await screen.findByText(/^Starting the demo/, {}, { timeout: 3_500 })).toBeVisible();
+  expect(
+    await screen.findByRole("heading", { name: "Starting the demo" }, { timeout: 3_500 }),
+  ).toBeVisible();
+  expect(screen.getByRole("region", { name: "Follow one payment" })).toBeVisible();
   expect(await screen.findByRole("heading", { name: "Cases" }, { timeout: 3_000 })).toBeVisible();
 }, 10_000);
