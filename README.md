@@ -54,9 +54,9 @@ Change anything you like. The simulated data is loaded fresh every night.
 
 <img src="docs/images/case-detail.png" alt="A case: the payment was debited, the credit failed, and the refund is ten days late with ₹1,000 compensation">
 
-**Every case in one list**
+**Every case, most overdue first**
 
-<img src="docs/images/case-list.png" alt="The case list with customer, amount, status, age and assignee">
+<img src="docs/images/case-list.png" alt="The case list: how many cases are past their deadline, then each case with what is owed today and how many days late it is">
 
 ## Where it stands
 
@@ -218,6 +218,6 @@ the Docker version.
 - Everyone who opens a demo shares the same data, so visitors see the cases others add until
   the nightly reset.
 - Login attempts and requests are counted in memory, so the limits are correct for one API process only.
-- The case list cannot be sorted by amount, because amounts belong to the payments module.
+- The case list cannot be sorted by amount.
 - The live demo sleeps after 15 quiet minutes, so the next visitor waits while it starts.
 - One simulated bank holds both sides of every payment.

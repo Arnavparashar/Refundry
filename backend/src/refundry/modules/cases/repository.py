@@ -1,4 +1,5 @@
 from collections.abc import Collection, Mapping, Sequence
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -7,7 +8,9 @@ from sqlalchemy.orm import Session
 
 from refundry.core.schemas import SortOrder
 from refundry.modules.cases.models import Case, case_numbers
-from refundry.modules.cases.schemas import CaseListQuery, CaseSort, CaseStatus
+from refundry.modules.cases.schemas import CaseGroup, CaseListQuery, CaseSort, CaseStatus
+from refundry.modules.payments import conditions
+from refundry.modules.payments.schemas import PaymentType
 
 _SORTS: Mapping[CaseSort, ColumnElement[Any]] = {
     CaseSort.CREATED_AT: Case.created_at.expression,
@@ -37,7 +40,26 @@ def linked_to(db: Session, payment_ids: Collection[UUID]) -> Sequence[Case]:
     return db.scalars(select(Case).where(Case.payment_id.in_(payment_ids))).all()
 
 
-def search(db: Session, query: CaseListQuery) -> tuple[Sequence[Case], int]:
+def _owed() -> ColumnElement[bool]:
+    return conditions.failed(Case.payment_id, reversed_=False)
+
+
+def _groups(
+    late_if_paid_before: Mapping[PaymentType, datetime],
+) -> Mapping[CaseGroup, ColumnElement[bool]]:
+    late = conditions.paid_before(Case.payment_id, late_if_paid_before)
+    return {
+        CaseGroup.LATE: _owed() & late,
+        CaseGroup.ON_TIME: _owed() & ~late,
+        CaseGroup.NO_PAYMENT: Case.payment_id.is_(None),
+        CaseGroup.RETURNED: conditions.failed(Case.payment_id, reversed_=True),
+    }
+
+
+def search(
+    db: Session, query: CaseListQuery, late_if_paid_before: Mapping[PaymentType, datetime]
+) -> tuple[Sequence[Case], int, Mapping[CaseGroup, int]]:
+    """A page of cases, then how many match the search and status: in all, and in each group."""
     filters: list[ColumnElement[bool]] = []
     if query.q is not None:
         filters.append(
@@ -50,18 +72,29 @@ def search(db: Session, query: CaseListQuery) -> tuple[Sequence[Case], int]:
     if query.status:
         filters.append(Case.status.in_([status.value for status in query.status]))
 
-    column = _SORTS[query.sort]
+    groups = _groups(late_if_paid_before)
+    total, *counts = db.execute(
+        select(func.count(), *(func.count().filter(group) for group in groups.values()))
+        .select_from(Case)
+        .where(*filters)
+    ).one()
+
+    if query.sort is CaseSort.DEADLINE:
+        column: ColumnElement[Any] = case(
+            (_owed(), conditions.time_left(Case.payment_id, late_if_paid_before))
+        )
+    else:
+        column = _SORTS[query.sort]
     order = (
-        (column.asc(), Case.id.asc())
+        (column.asc().nulls_last(), Case.id.asc())
         if query.order is SortOrder.ASC
-        else (column.desc(), Case.id.desc())
+        else (column.desc().nulls_last(), Case.id.desc())
     )
-    total = db.scalar(select(func.count()).select_from(Case).where(*filters)) or 0
     rows = db.scalars(
         select(Case)
-        .where(*filters)
+        .where(*filters, *([groups[query.group]] if query.group else []))
         .order_by(*order)
         .limit(query.page_size)
         .offset((query.page - 1) * query.page_size)
     ).all()
-    return rows, total
+    return rows, total, dict(zip(groups, counts, strict=True))

@@ -1,10 +1,10 @@
 import { Link, useLocation } from "react-router";
 import { SortIcon } from "@/components/icons";
 import { formatPaise } from "@/lib/money";
-import { caseAge, formatDateTime } from "@/lib/time";
+import { caseAge } from "@/lib/time";
 import type { CaseSort, CaseSummary } from "@/lib/types";
+import { Deadline, owedToday } from "./Deadline";
 import type { ListParams } from "./list-params";
-import { paymentTypeNames } from "./status";
 import { StatusMark } from "./StatusMark";
 
 interface Props {
@@ -29,14 +29,12 @@ export function CaseTable({ cases, now, params, onSort }: Props) {
           <th scope="col" className="px-3 text-right font-medium text-soft">
             Amount
           </th>
-          <th scope="col" className="px-3 font-medium text-soft">
-            Paid to
+          <th scope="col" className="px-3 text-right font-medium text-soft">
+            Owed today
           </th>
+          <SortHeading {...heading} sort="deadline" label="Deadline" />
           <SortHeading {...heading} sort="status" label="Status" />
           <SortHeading {...heading} sort="created_at" label="Age" />
-          <th scope="col" className="px-3 font-medium text-soft">
-            Opened
-          </th>
           <th scope="col" className="px-3 font-medium text-soft last:pr-4">
             Assignee
           </th>
@@ -56,26 +54,19 @@ export function CaseTable({ cases, now, params, onSort }: Props) {
               </Link>
             </th>
             <td className={`${cell} max-w-64 truncate`}>{item.customer_name}</td>
-            {item.payment ? (
-              <>
-                <td className={`${cell} text-right font-medium whitespace-nowrap`}>
-                  {formatPaise(item.payment.amount_paise)}
-                </td>
-                <td className={cell}>{paymentTypeNames[item.payment.payment_type]}</td>
-              </>
-            ) : (
-              <>
-                <td className={cell} />
-                <td className={`${cell} whitespace-nowrap text-soft`}>No payment linked</td>
-              </>
-            )}
+            <td className={`${cell} text-right whitespace-nowrap`}>
+              {item.payment && formatPaise(item.payment.amount_paise)}
+            </td>
+            <td className={`${cell} text-right font-medium whitespace-nowrap`}>
+              <Owed item={item} />
+            </td>
+            <td className={`${cell} whitespace-nowrap`}>
+              <Deadline refund={item.refund} />
+            </td>
             <td className={cell}>
               <StatusMark status={item.status} />
             </td>
             <td className={`${cell} whitespace-nowrap`}>{caseAge(item.created_at, now)}</td>
-            <td className={`${cell} whitespace-nowrap text-soft`}>
-              <time dateTime={item.created_at}>{formatDateTime(item.created_at)}</time>
-            </td>
             <td className={`${cell} whitespace-nowrap`}>
               {item.assignee?.display_name ?? <span className="text-soft">Unassigned</span>}
             </td>
@@ -84,6 +75,11 @@ export function CaseTable({ cases, now, params, onSort }: Props) {
       </tbody>
     </table>
   );
+}
+
+function Owed({ item }: { item: CaseSummary }) {
+  const owed = owedToday(item.refund);
+  return owed === null ? null : formatPaise(owed);
 }
 
 interface SortHeadingProps extends Pick<Props, "params" | "onSort"> {

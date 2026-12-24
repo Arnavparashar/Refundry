@@ -13,9 +13,9 @@ beforeEach(() => {
 const rows = () => within(screen.getByRole("table")).getAllByRole("row").slice(1);
 
 it("shows each case with its amount, or says no payment is linked", async () => {
-  openApp("/cases");
+  openApp("/cases?sort=created_at&order=desc");
   const ramesh = (await screen.findByText("Ramesh Kulkarni")).closest("tr");
-  expect(ramesh).toHaveTextContent(/RF-000123.*₹2,400\.00Merchant.*New.*Unassigned/);
+  expect(ramesh).toHaveTextContent(/RF-000123.*₹2,400\.00₹2,400\.003 days left.*New.*Unassigned/);
   expect(screen.getByText("Devika Rajan").closest("tr")).toHaveTextContent("No payment linked");
   expect(screen.getByText("27 cases")).toBeVisible();
   expect(rows()).toHaveLength(25);
@@ -57,15 +57,35 @@ it("writes filters to the address, resets the page, and Back undoes them", async
 it("sorts from the column headings", async () => {
   const { user, address } = openApp("/cases");
   await screen.findByRole("table");
+  expect(screen.getByRole("columnheader", { name: "Deadline" })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
+  await user.click(screen.getByRole("button", { name: "Age" }));
+  expect(address()).toBe("/cases?sort=created_at&order=desc");
   // Newest first means the smallest age first.
   expect(screen.getByRole("columnheader", { name: "Age" })).toHaveAttribute(
     "aria-sort",
     "ascending",
   );
-  await user.click(screen.getByRole("button", { name: "Age" }));
-  expect(address()).toBe("/cases?sort=created_at&order=asc");
   await user.click(screen.getByRole("button", { name: "Case" }));
   expect(address()).toBe("/cases?sort=reference&order=asc");
+});
+
+it("shows one group of cases at a time, with a count for each", async () => {
+  const { user, address } = openApp("/cases?page=2");
+  await screen.findByText("Page 2 of 2");
+  const group = screen.getByRole("button", { name: /No payment linked/ });
+  const count = Number(/\d+/.exec(group.textContent)?.[0]);
+  expect(count).toBeGreaterThan(0);
+  await user.click(group);
+  expect(address()).toBe("/cases?group=NO_PAYMENT");
+  await waitFor(() => {
+    expect(rows()).toHaveLength(count);
+  });
+  expect(group).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "27 All cases" })).toBeVisible();
+  for (const row of rows()) expect(row).toHaveTextContent("No payment linked");
 });
 
 it("returns to the filtered list from a case", async () => {

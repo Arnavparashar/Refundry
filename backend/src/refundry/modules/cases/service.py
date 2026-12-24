@@ -23,15 +23,23 @@ from refundry.modules.cases.models import Case
 from refundry.modules.cases.schemas import (
     CaseCreate,
     CaseDetail,
+    CaseGroup,
     CaseList,
     CaseListQuery,
     CaseStatus,
     CaseSummary,
+    GroupCounts,
 )
 from refundry.modules.cases.transitions import check_can_link_payment, check_transition
-from refundry.modules.payments.schemas import LinkedCase, LinkedCaseLookup
+from refundry.modules.payments.schemas import (
+    LinkedCase,
+    LinkedCaseLookup,
+    PaymentBrief,
+    PaymentDetail,
+)
 from refundry.modules.payments.service import PaymentService
-from refundry.modules.rules.service import refund_for
+from refundry.modules.rules.schemas import RefundAnswer
+from refundry.modules.rules.service import late_if_paid_before, refund_for
 
 
 def linked_case_lookup(db: Session) -> LinkedCaseLookup:
@@ -87,20 +95,24 @@ class CaseService:
         self._today = today
 
     def search(self, query: CaseListQuery) -> CaseList:
-        rows, total = repository.search(self._db, query)
+        rows, total, counts = repository.search(self._db, query, late_if_paid_before(self._today))
         users = auth.user_refs(self._db, {row.assignee_id for row in rows if row.assignee_id})
-        payments = self._payments.briefs([row.payment_id for row in rows if row.payment_id])
+        payments = self._payments.get_many([row.payment_id for row in rows if row.payment_id])
         return CaseList(
             items=[
-                CaseSummary(
-                    **_base_fields(row, users),
-                    payment=payments[row.payment_id] if row.payment_id else None,
-                )
+                self._summary(row, users, payments[row.payment_id] if row.payment_id else None)
                 for row in rows
             ],
             page=query.page,
             page_size=query.page_size,
-            total=total,
+            total=counts[query.group] if query.group else total,
+            groups=GroupCounts(
+                all=total,
+                late=counts[CaseGroup.LATE],
+                on_time=counts[CaseGroup.ON_TIME],
+                no_payment=counts[CaseGroup.NO_PAYMENT],
+                returned=counts[CaseGroup.RETURNED],
+            ),
         )
 
     def get(self, case_id: UUID) -> CaseDetail:
@@ -201,6 +213,20 @@ class CaseService:
             occurred_at=by.at,
         )
 
+    def _refund(self, payment: PaymentDetail | None) -> RefundAnswer | None:
+        return refund_for(payment, self._today) if payment else None
+
+    def _summary(
+        self, case: Case, users: Mapping[UUID, UserRef], payment: PaymentDetail | None
+    ) -> CaseSummary:
+        return CaseSummary(
+            **_base_fields(case, users),
+            payment=PaymentBrief(**payment.model_dump(include=set(PaymentBrief.model_fields)))
+            if payment
+            else None,
+            refund=self._refund(payment),
+        )
+
     def _detail(self, case: Case) -> CaseDetail:
         ids = {case.created_by_id, *([case.assignee_id] if case.assignee_id else [])}
         users = auth.user_refs(self._db, ids)
@@ -209,7 +235,7 @@ class CaseService:
             **_base_fields(case, users),
             complaint=case.complaint,
             payment=payment,
-            refund=refund_for(payment, self._today) if payment else None,
+            refund=self._refund(payment),
             created_by=users[case.created_by_id],
             updated_at=case.updated_at,
         )

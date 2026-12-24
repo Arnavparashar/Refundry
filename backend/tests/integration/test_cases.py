@@ -1,3 +1,4 @@
+from collections import Counter
 from typing import Any
 
 import pytest
@@ -196,7 +197,71 @@ def test_list_uses_a_fixed_number_of_queries(staff: TestClient, app: FastAPI) ->
         ok(staff.get(CASES, params={"page_size": page_size, "status": "INVESTIGATING"}))
         return len(statements)
 
-    assert queries(3) == queries(25) <= 5
+    assert queries(3) == queries(25) <= 7
+
+
+def _group_of(item: dict[str, Any]) -> str | None:
+    if item["refund"] is None:
+        return "NO_PAYMENT"
+    if item["refund"]["outcome"] == "REVERSED":
+        return "RETURNED"
+    if item["refund"]["outcome"] != "DUE":
+        return None
+    return "LATE" if item["refund"]["calculation"]["days_late"] else "ON_TIME"
+
+
+@pytest.mark.parametrize("days", [0, 1, 4, 5, 30])
+def test_groups_agree_with_the_rules(sign_in: SignIn, clock: FakeClock, days: int) -> None:
+    clock.advance(days=days)
+    staff = sign_in("asha")
+    everything = ok(staff.get(CASES))
+    expected = Counter(_group_of(item) for item in everything["items"])
+    counts = everything["groups"]
+    assert counts["all"] == 25
+    for group in ("LATE", "ON_TIME", "NO_PAYMENT", "RETURNED"):
+        found = ok(staff.get(CASES, params={"group": group}))
+        assert {_group_of(item) for item in found["items"]} <= {group}
+        assert found["total"] == len(found["items"]) == expected[group] == counts[group.lower()]
+        assert found["groups"] == counts
+
+
+def test_group_counts_follow_the_search_and_status(staff: TestClient) -> None:
+    found = ok(staff.get(CASES, params={"q": "rohan", "status": "NEW", "group": "LATE"}))
+    assert found["items"] == []
+    assert (found["total"], found["groups"]["all"], found["groups"]["on_time"]) == (0, 1, 1)
+
+
+def test_a_paid_or_contradictory_payment_is_in_no_group(staff: TestClient, owner: Engine) -> None:
+    credited = open_case(staff, "635012340021")
+    contradictory = open_case(staff, FREE_PAYMENT)
+    with owner.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE payment_events SET amount_paise = 1 WHERE kind = 'DEBIT' AND payment_id = "
+                "(SELECT id FROM payments WHERE reference = :reference)"
+            ),
+            {"reference": FREE_PAYMENT},
+        )
+    found = ok(staff.get(CASES, params={"q": NEW_CASE["customer_name"]}))
+    assert {item["reference"]: item["refund"]["outcome"] for item in found["items"]} == {
+        credited["reference"]: "NOT_FAILED",
+        contradictory["reference"]: "INCONSISTENT",
+    }
+    assert found["groups"] == {
+        "all": 2, "late": 0, "on_time": 0, "no_payment": 0, "returned": 0
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize("order", ["asc", "desc"])
+def test_sorting_by_deadline_keeps_what_is_not_owed_last(staff: TestClient, order: str) -> None:
+    items = ok(staff.get(CASES, params={"sort": "deadline", "order": order}))["items"]
+    due = [
+        item["refund"]["calculation"]["reversal_due_by"]
+        for item in items
+        if _group_of(item) in ("LATE", "ON_TIME")
+    ]
+    assert due == sorted(due, reverse=order == "desc")
+    assert all(_group_of(item) in ("LATE", "ON_TIME") for item in items[: len(due)])
 
 
 def _nothing_changed(client: TestClient, case_id: str) -> None:

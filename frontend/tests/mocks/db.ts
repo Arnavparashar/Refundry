@@ -38,7 +38,7 @@ export function caseDetail({ paymentId, ...rest }: StoredCase): CaseDetail {
 }
 
 /** A fixed answer in the right shape. The real rules are tested in the backend. */
-function refundOf({ amount_paise }: PaymentDetail): RefundAnswer {
+export function refundOf({ amount_paise }: PaymentDetail): RefundAnswer {
   return {
     outcome: "DUE",
     calculation: {

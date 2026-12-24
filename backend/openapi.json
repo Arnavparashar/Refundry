@@ -426,13 +426,31 @@
             "description": "Repeat to include several."
           },
           {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CaseGroup"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group"
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/CaseSort",
+              "description": "By deadline, cases with nothing to reverse always come last.",
               "default": "created_at"
-            }
+            },
+            "description": "By deadline, cases with nothing to reverse always come last."
           },
           {
             "name": "order",
@@ -1540,6 +1558,17 @@
             "format": "date-time",
             "title": "Created At"
           },
+          "refund": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefundAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the linked payment is owed today. Null when no payment is linked."
+          },
           "complaint": {
             "type": "string",
             "title": "Complaint"
@@ -1553,17 +1582,6 @@
                 "type": "null"
               }
             ]
-          },
-          "refund": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RefundAnswer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What the linked payment is owed today. Null when no payment is linked."
           },
           "created_by": {
             "$ref": "#/components/schemas/UserRef"
@@ -1583,9 +1601,9 @@
           "assignee",
           "reported_payment_reference",
           "created_at",
+          "refund",
           "complaint",
           "payment",
-          "refund",
           "created_by",
           "updated_at"
         ],
@@ -1629,6 +1647,17 @@
         ],
         "title": "CaseEventList"
       },
+      "CaseGroup": {
+        "type": "string",
+        "enum": [
+          "LATE",
+          "ON_TIME",
+          "NO_PAYMENT",
+          "RETURNED"
+        ],
+        "title": "CaseGroup",
+        "description": "Which cases need what. A payment that did not fail, or whose record contradicts itself, is\nin none of them."
+      },
       "CaseList": {
         "properties": {
           "items": {
@@ -1650,6 +1679,9 @@
             "type": "integer",
             "title": "Total",
             "description": "Matching rows across all pages."
+          },
+          "groups": {
+            "$ref": "#/components/schemas/GroupCounts"
           }
         },
         "type": "object",
@@ -1657,7 +1689,8 @@
           "items",
           "page",
           "page_size",
-          "total"
+          "total",
+          "groups"
         ],
         "title": "CaseList"
       },
@@ -1667,7 +1700,8 @@
           "created_at",
           "reference",
           "customer_name",
-          "status"
+          "status",
+          "deadline"
         ],
         "title": "CaseSort"
       },
@@ -1732,6 +1766,17 @@
             "format": "date-time",
             "title": "Created At"
           },
+          "refund": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefundAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the linked payment is owed today. Null when no payment is linked."
+          },
           "payment": {
             "anyOf": [
               {
@@ -1752,6 +1797,7 @@
           "assignee",
           "reported_payment_reference",
           "created_at",
+          "refund",
           "payment"
         ],
         "title": "CaseSummary"
@@ -1859,6 +1905,42 @@
           "message"
         ],
         "title": "FieldError"
+      },
+      "GroupCounts": {
+        "properties": {
+          "all": {
+            "type": "integer",
+            "title": "All"
+          },
+          "late": {
+            "type": "integer",
+            "title": "Late",
+            "description": "Not reversed, and past the deadline."
+          },
+          "on_time": {
+            "type": "integer",
+            "title": "On Time",
+            "description": "Not reversed, with the deadline today or later."
+          },
+          "no_payment": {
+            "type": "integer",
+            "title": "No Payment"
+          },
+          "returned": {
+            "type": "integer",
+            "title": "Returned"
+          }
+        },
+        "type": "object",
+        "required": [
+          "all",
+          "late",
+          "on_time",
+          "no_payment",
+          "returned"
+        ],
+        "title": "GroupCounts",
+        "description": "Cases matching the search and status, whichever group was asked for."
       },
       "HealthResponse": {
         "properties": {

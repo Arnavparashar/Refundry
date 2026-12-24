@@ -2,7 +2,7 @@ import { http, HttpResponse } from "msw/http";
 import type { components } from "@/lib/api-types";
 import { lengthOf } from "@/lib/text";
 import type { CaseEvent, CaseList, CaseStatus, CaseSummary, FieldError } from "@/lib/types";
-import { caseDetail, db, holderOf } from "./db";
+import { caseDetail, db, holderOf, paymentDetail, refundOf } from "./db";
 import { fail, invalid, refuseChange, refuseSignedOut } from "./replies";
 import { refOf, type StoredCase } from "./seed";
 
@@ -20,6 +20,8 @@ const stages: CaseStatus[] = [
 ];
 
 const sortKeys: Record<string, (item: StoredCase) => string> = {
+  // Every mock refund is due on the same day, so only having a payment matters.
+  deadline: (item) => (item.paymentId ? "0" : "1"),
   created_at: (item) => item.created_at,
   reference: (item) => item.reference,
   customer_name: (item) => item.customer_name.toLowerCase(),
@@ -38,7 +40,7 @@ function findOr404(id: string) {
 }
 
 function summary({ paymentId, ...item }: StoredCase): CaseSummary {
-  const payment = db.payments.find(({ id }) => id === paymentId);
+  const payment = paymentId ? paymentDetail(paymentId) : null;
   return {
     id: item.id,
     reference: item.reference,
@@ -55,6 +57,7 @@ function summary({ paymentId, ...item }: StoredCase): CaseSummary {
           payment_type: payment.payment_type,
         }
       : null,
+    refund: payment && refundOf(payment),
   };
 }
 
@@ -105,7 +108,10 @@ export const caseHandlers = [
     if (!key) return invalid([{ field: "sort", message: "This value is not valid." }]);
     const direction = query.get("order") === "asc" ? 1 : -1;
 
-    const matches = db.cases
+    const group = query.get("group");
+    const groupOf = (item: StoredCase) => (item.paymentId ? "ON_TIME" : "NO_PAYMENT");
+
+    const found = db.cases
       .filter(
         (item) =>
           (wanted.length === 0 || wanted.includes(item.status)) &&
@@ -114,11 +120,20 @@ export const caseHandlers = [
           ),
       )
       .sort((a, b) => direction * (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+    const matches = found.filter((item) => !group || groupOf(item) === group);
+    const count = (name: string) => found.filter((item) => groupOf(item) === name).length;
     const body: CaseList = {
       items: matches.slice((page - 1) * page_size, page * page_size).map(summary),
       page,
       page_size,
       total: matches.length,
+      groups: {
+        all: found.length,
+        late: count("LATE"),
+        on_time: count("ON_TIME"),
+        no_payment: count("NO_PAYMENT"),
+        returned: count("RETURNED"),
+      },
     };
     return HttpResponse.json(body);
   }),

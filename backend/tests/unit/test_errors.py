@@ -115,7 +115,8 @@ def test_bad_ids_and_filters(client: TestClient) -> None:
     assert field_messages(client.get(CASES + query)) == {
         "page": "Must be at least 1.",
         "page_size": "Must be no more than 100.",
-        "sort": "Choose one of: 'created_at', 'reference', 'customer_name' or 'status'.",
+        "sort": "Choose one of: 'created_at', 'reference', 'customer_name', 'status' "
+        "or 'deadline'.",
         "status": "Choose one of: 'NEW', 'INVESTIGATING', 'AWAITING_APPROVAL', 'APPROVED', "
         "'REFUNDED', 'REJECTED' or 'CLOSED'.",
     }

@@ -9,6 +9,7 @@ import { useUser } from "@/features/auth/session";
 import { useIsNarrow } from "@/lib/use-is-narrow";
 import { useNow } from "@/lib/use-now";
 import { CaseFilters } from "./CaseFilters";
+import { CaseGroups } from "./CaseGroups";
 import { CaseStack } from "./CaseStack";
 import { CaseTable } from "./CaseTable";
 import { PAGE_SIZE, useCases } from "./queries";
@@ -20,7 +21,7 @@ export function CaseListPage() {
   const cases = useCases(params);
   const now = useNow();
   const isNarrow = useIsNarrow();
-  const isFiltered = params.q !== "" || params.status.length > 0;
+  const isFiltered = params.q !== "" || params.group !== null || params.status.length > 0;
   const total = cases.data?.total;
   const canCreate = user.role === "STAFF";
 
@@ -40,6 +41,13 @@ export function CaseListPage() {
           {total !== undefined && `${total} ${total === 1 ? "case" : "cases"}`}
         </p>
       </div>
+      <CaseGroups
+        counts={cases.data?.groups}
+        chosen={params.group}
+        onChoose={(group) => {
+          change({ group });
+        }}
+      />
 
       {cases.isError && (
         <ErrorNotice
@@ -87,7 +95,7 @@ export function CaseListPage() {
             <Empty title="No cases match this search.">
               <Button
                 onClick={() => {
-                  change({ q: "", status: [] });
+                  change({ q: "", group: null, status: [] });
                 }}
               >
                 Clear search and filters

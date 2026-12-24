@@ -21,7 +21,12 @@ Dotted parts are typed interfaces only.
 ## Modules
 
 Each module owns its tables. Other modules call its service and never read its tables. A database
-foreign key across modules is allowed; a query across them is not.
+foreign key across modules is allowed; a query across them is not, with one exception.
+
+The case list is filtered and sorted by deadline, which depends on the payment. Loading every case to
+do that would get slower as cases pile up, so `payments/conditions.py` offers ready-made SQL conditions
+and `cases` puts them in its own query. The day limits still come from `rules`, and a test checks that
+each group matches what the rules say about every case in it.
 
 | Module | Owns | Does |
 |---|---|---|
@@ -95,8 +100,9 @@ are generated from it.
 - **Lists** take `page` (from 1) and `page_size` (25, at most 100) and return `items`, `page`,
   `page_size`, `total`.
 - **Case list** also takes `q` (case reference, customer or reported payment reference), `status`
-  (repeatable), `sort` (`created_at`, `reference`, `customer_name`, `status`) and `order`
-  (`asc`, `desc`). It does not sort by amount, because amount belongs to `payments`.
+  (repeatable), `group` (`LATE`, `ON_TIME`, `NO_PAYMENT`, `RETURNED`), `sort` (`created_at`,
+  `reference`, `customer_name`, `status`, `deadline`) and `order` (`asc`, `desc`). Each case carries
+  its refund answer, and `groups` counts the cases in each group. It does not sort by amount.
 - **Payment search** takes `reference`, `amount_paise` and `date` (an India calendar date), and
   needs at least one.
 

@@ -17,8 +17,8 @@ export function useCases(params: ListParams) {
     queryKey: ["cases", "list", params],
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) => {
-      const { q, ...rest } = params;
-      const query = { ...rest, page_size: PAGE_SIZE, ...(q && { q }) };
+      const { q, group, ...rest } = params;
+      const query = { ...rest, page_size: PAGE_SIZE, ...(q && { q }), ...(group && { group }) };
       return send(api.GET("/api/v1/cases", { params: { query }, signal }));
     },
   });

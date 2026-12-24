@@ -316,11 +316,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** @description What the linked payment is owed today. Null when no payment is linked. */
+            refund: components["schemas"]["RefundAnswer"] | null;
             /** Complaint */
             complaint: string;
             payment: components["schemas"]["PaymentDetail"] | null;
-            /** @description What the linked payment is owed today. Null when no payment is linked. */
-            refund: components["schemas"]["RefundAnswer"] | null;
             created_by: components["schemas"]["UserRef"];
             /**
              * Updated At
@@ -337,6 +337,13 @@ export interface components {
              */
             items: components["schemas"]["CaseEvent"][];
         };
+        /**
+         * CaseGroup
+         * @description Which cases need what. A payment that did not fail, or whose record contradicts itself, is
+         *     in none of them.
+         * @enum {string}
+         */
+        CaseGroup: "LATE" | "ON_TIME" | "NO_PAYMENT" | "RETURNED";
         /** CaseList */
         CaseList: {
             /** Items */
@@ -350,12 +357,13 @@ export interface components {
              * @description Matching rows across all pages.
              */
             total: number;
+            groups: components["schemas"]["GroupCounts"];
         };
         /**
          * CaseSort
          * @enum {string}
          */
-        CaseSort: "created_at" | "reference" | "customer_name" | "status";
+        CaseSort: "created_at" | "reference" | "customer_name" | "status" | "deadline";
         /**
          * CaseStatus
          * @enum {string}
@@ -387,6 +395,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** @description What the linked payment is owed today. Null when no payment is linked. */
+            refund: components["schemas"]["RefundAnswer"] | null;
             payment: components["schemas"]["PaymentBrief"] | null;
         };
         /** DemoRequest */
@@ -429,6 +439,28 @@ export interface components {
             field: string;
             /** Message */
             message: string;
+        };
+        /**
+         * GroupCounts
+         * @description Cases matching the search and status, whichever group was asked for.
+         */
+        GroupCounts: {
+            /** All */
+            all: number;
+            /**
+             * Late
+             * @description Not reversed, and past the deadline.
+             */
+            late: number;
+            /**
+             * On Time
+             * @description Not reversed, with the deadline today or later.
+             */
+            on_time: number;
+            /** No Payment */
+            no_payment: number;
+            /** Returned */
+            returned: number;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -1009,6 +1041,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Repeat to include several. */
                 status?: components["schemas"]["CaseStatus"][];
+                group?: components["schemas"]["CaseGroup"] | null;
+                /** @description By deadline, cases with nothing to reverse always come last. */
                 sort?: components["schemas"]["CaseSort"];
                 order?: components["schemas"]["SortOrder"];
             };

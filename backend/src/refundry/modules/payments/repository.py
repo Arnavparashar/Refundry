@@ -48,9 +48,9 @@ def search(
     return rows, total
 
 
-def events(db: Session, payment_id: UUID) -> Sequence[PaymentEventRow]:
+def events(db: Session, payment_ids: Collection[UUID]) -> Sequence[PaymentEventRow]:
     return db.scalars(
         select(PaymentEventRow)
-        .where(PaymentEventRow.payment_id == payment_id)
+        .where(PaymentEventRow.payment_id.in_(payment_ids))
         .order_by(PaymentEventRow.occurred_at, PaymentEventRow.id)
     ).all()

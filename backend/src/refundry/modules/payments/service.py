@@ -1,4 +1,4 @@
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 from typing import Any
 from uuid import UUID
 
@@ -76,10 +76,23 @@ class PaymentService:
         payment = repository.by_id(self._db, payment_id)
         if payment is None:
             raise AppError(ErrorCode.PAYMENT_NOT_FOUND, "That payment was not found.")
-        linked = self._linked_cases([payment.id])
-        return PaymentDetail(
-            **_summary_fields(payment, linked.get(payment.id)),
-            events=[
+        return self._details([payment])[payment.id]
+
+    def get_many(self, payment_ids: Collection[UUID]) -> Mapping[UUID, PaymentDetail]:
+        if not payment_ids:
+            return {}
+        return self._details(repository.by_ids(self._db, payment_ids))
+
+    def find_by_reference(self, reference: str) -> PaymentBrief | None:
+        payment = repository.by_reference(self._db, reference)
+        return None if payment is None else PaymentBrief(**_brief_fields(payment))
+
+    def _details(self, payments: Sequence[Payment]) -> Mapping[UUID, PaymentDetail]:
+        ids = [payment.id for payment in payments]
+        linked = self._linked_cases(ids)
+        events: dict[UUID, list[PaymentEvent]] = {id_: [] for id_ in ids}
+        for event in repository.events(self._db, ids):
+            events[event.payment_id].append(
                 PaymentEvent(
                     id=event.id,
                     kind=PaymentEventKind(event.kind),
@@ -87,16 +100,10 @@ class PaymentService:
                     amount_paise=event.amount_paise,
                     occurred_at=event.occurred_at,
                 )
-                for event in repository.events(self._db, payment.id)
-            ],
-        )
-
-    def briefs(self, payment_ids: Collection[UUID]) -> Mapping[UUID, PaymentBrief]:
-        if not payment_ids:
-            return {}
-        rows = repository.by_ids(self._db, payment_ids)
-        return {row.id: PaymentBrief(**_brief_fields(row)) for row in rows}
-
-    def find_by_reference(self, reference: str) -> PaymentBrief | None:
-        payment = repository.by_reference(self._db, reference)
-        return None if payment is None else PaymentBrief(**_brief_fields(payment))
+            )
+        return {
+            payment.id: PaymentDetail(
+                **_summary_fields(payment, linked.get(payment.id)), events=events[payment.id]
+            )
+            for payment in payments
+        }
