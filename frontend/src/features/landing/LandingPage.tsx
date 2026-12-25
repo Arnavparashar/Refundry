@@ -4,6 +4,8 @@ import { Brand } from "@/components/Brand";
 import { buttonStyles } from "@/components/Button";
 import { SimulatedNotice } from "@/components/SimulatedNotice";
 import { wakeServer } from "@/lib/api";
+import { Progress } from "./Progress";
+import { Proof } from "./Proof";
 import { SampleCase } from "./SampleCase";
 import { Simulation } from "./Simulation";
 
@@ -11,21 +13,6 @@ const CODE = "https://github.com/Arnavparashar/Refundry";
 
 /** Every part of the page starts and ends on the same two edges. */
 const width = "mx-auto w-full max-w-300 px-4 sm:px-6";
-
-const promises = [
-  [
-    "The amount is never a guess",
-    "Fixed rules work out the refund, the deadline and the compensation from the payment record. If a record contradicts itself, staff are told to check it by hand.",
-  ],
-  [
-    "The history cannot be rewritten",
-    "Every step is saved with who did it and when. The app itself has no permission to change or delete it.",
-  ],
-  [
-    "One payment, one case",
-    "A payment can belong to a single case, even if two people try to claim it at the same moment.",
-  ],
-];
 
 export function LandingPage() {
   useEffect(() => {
@@ -81,30 +68,17 @@ export function LandingPage() {
           <h2 id="trust" className="text-3xl font-semibold">
             Built so a refund can be trusted
           </h2>
-          <dl className="grid gap-x-6 gap-y-7 pt-6 md:grid-cols-3">
-            {promises.map(([title, text]) => (
-              <div key={title} className="md:pr-6">
-                <dt className="text-xl font-semibold">{title}</dt>
-                <dd className="pt-1 text-lg text-soft">{text}</dd>
-              </div>
-            ))}
-          </dl>
+          <Proof />
         </section>
 
-        <section
-          aria-labelledby="progress"
-          className={`${width} grid items-baseline gap-x-6 gap-y-7 py-20 md:grid-cols-3`}
-        >
+        <section aria-labelledby="progress" className={`${width} py-20`}>
           <h2 id="progress" className="text-3xl font-semibold">
-            Where it stands
+            How far it goes today
           </h2>
-          <p className="text-lg text-soft md:pr-6">
-            Staff can take a case from the complaint to the amount owed. What they cannot do yet is
-            pay it.
-          </p>
-          <p className="text-lg text-soft md:pr-6">
-            Next come approval by a second person, a ledger that pays each refund once, and reading
-            complaints in Hindi, English and Hinglish.
+          <Progress />
+          <p className="max-w-[72ch] pt-7 text-balance text-lg text-soft">
+            Also to come: picking the amount, date and shop out of complaints written in Hindi,
+            English or Hinglish.
           </p>
         </section>
       </main>
