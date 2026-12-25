@@ -21,6 +21,19 @@ it("shows a visitor what a late refund costs, and leads into the app", async () 
   expect(address()).toBe("/cases");
 });
 
+it("shows how far a case can go, and where the building stops", async () => {
+  openApp("/");
+  const progress = await screen.findByRole("region", { name: "How far it goes today" });
+  const steps = within(progress).getAllByRole("listitem");
+  expect(steps.map((step) => /Not built yet/.test(step.textContent))).toEqual([
+    false,
+    false,
+    false,
+    true,
+    true,
+  ]);
+});
+
 function wait(ms: number) {
   act(() => {
     vi.advanceTimersByTime(ms);
